@@ -1,0 +1,3 @@
+U001|System Admin|admin|admin123|01000000001|admin@carrental.test|ADMIN
+U002|Sara Employee|employee|emp123|01000000002|employee@carrental.test|EMPLOYEE
+U003|Omar Customer|customer|cust123|01000000003|customer@carrental.test|CUSTOMER
