@@ -1,5 +1,5 @@
 package model;
-/** A user of the system (admin, employee or customer). */
+
 public class User {
     private String id;
     private String name;

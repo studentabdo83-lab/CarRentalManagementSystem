@@ -1,5 +1,5 @@
 package model;
-/** A vehicle that can be rented. */
+
 public class Vehicle {
     private String id;
     private String brand;

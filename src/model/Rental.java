@@ -1,6 +1,6 @@
 package model;
 import java.time.LocalDate;
-/** A rental operation. */
+
 public class Rental {
     private String id;
     private String customerId;

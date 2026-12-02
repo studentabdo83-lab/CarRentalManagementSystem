@@ -1,5 +1,5 @@
 package model;
-/** A vehicle type such as Sedan, SUV or Economy. */
+
 public class VehicleType {
     private String id;
     private String name;
