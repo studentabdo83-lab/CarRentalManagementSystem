@@ -106,7 +106,7 @@ public class UserService {
         }
         String key = keyword.trim().toLowerCase();
         for (User u : repository.findAll()) {
-            if (u.getName().toLowerCase().contains(key) || u.getUsername().toLowerCase().contains(key)) {
+            if (u.getId().toLowerCase().contains(key) || u.getName().toLowerCase().contains(key) || u.getUsername().toLowerCase().contains(key)) {
                 result.add(u);
             }
         }
