@@ -3,10 +3,6 @@ package service;
 import model.Role;
 import model.User;
 
-/**
- * Login / Logout and the current user. Owner: Member 1.
- * One shared instance is used by the whole program: AuthService.getInstance().
- */
 public class AuthService {
 
     private static final AuthService INSTANCE = new AuthService();
@@ -21,17 +17,15 @@ public class AuthService {
         return INSTANCE;
     }
 
-    /** Tries to log in. Returns the user on success, or null if the data is wrong. */
     public User login(String username, String password) {
         if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
             return null;
         }
         User user = userService.login(username.trim(), password);
-        currentUser = user; // stays null if login failed
+        currentUser = user;
         return user;
     }
 
-    /** Clears the current user. */
     public void logout() {
         currentUser = null;
     }
@@ -44,7 +38,6 @@ public class AuthService {
         return currentUser != null;
     }
 
-    /** True if the logged-in user has one of the given roles. */
     public boolean hasRole(Role... roles) {
         if (currentUser == null) {
             return false;
@@ -57,11 +50,6 @@ public class AuthService {
         return false;
     }
 
-    /**
-     * Permission check for the Services (SRS section 12: hiding a button is not enough).
-     * Call it at the start of any method that needs a role, for example:
-     * AuthService.getInstance().requireRole(Role.ADMIN);
-     */
     public void requireRole(Role... roles) {
         if (!hasRole(roles)) {
             throw new SecurityException("Access denied: you do not have permission for this action");

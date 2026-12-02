@@ -4,17 +4,10 @@ import java.util.List;
 import model.User;
 import repository.UserRepository;
 
-/**
- * User logic. Owner: Member 2 (User Management).
- * The method names below are fixed by the SRS (section 10).
- * Member 1 only needs login(); the rest are basic versions for Member 2 to finish
- * (validation, role checks, duplicate checks).
- */
 public class UserService {
 
     private final UserRepository repository = new UserRepository();
 
-    /** Adds a user. Rejects duplicate id or username. */
     public void addUser(User user) {
         List<User> users = repository.findAll();
         for (User u : users) {
@@ -29,7 +22,6 @@ public class UserService {
         repository.saveAll(users);
     }
 
-    /** Replaces the user that has the same id. */
     public void updateUser(User user) {
         List<User> users = repository.findAll();
         for (int i = 0; i < users.size(); i++) {
@@ -55,7 +47,6 @@ public class UserService {
         return repository.findAll();
     }
 
-    /** Returns the user with this id, or null if not found. */
     public User findUserById(String id) {
         for (User u : repository.findAll()) {
             if (u.getId().equals(id)) {
@@ -65,7 +56,6 @@ public class UserService {
         return null;
     }
 
-    /** Returns the user if username and password match, otherwise null. */
     public User login(String username, String password) {
         if (username == null || password == null) {
             return null;
@@ -78,7 +68,6 @@ public class UserService {
         return null;
     }
 
-    /** Updates the profile data. The id cannot change (it is the key). */
     public void updateProfile(User user) {
         updateUser(user);
     }
