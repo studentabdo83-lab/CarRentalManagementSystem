@@ -13,7 +13,6 @@ import javax.swing.JTextField;
 import model.User;
 import service.AuthService;
 
-/** Login screen. Owner: Member 1. */
 public class LoginFrame extends JFrame {
 
     private final JTextField usernameField = new JTextField(15);
@@ -25,8 +24,8 @@ public class LoginFrame extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         buildForm();
         pack();
-        setLocationRelativeTo(null); // center of the screen
-        getRootPane().setDefaultButton(loginButton); // Enter key = Login
+        setLocationRelativeTo(null);
+        getRootPane().setDefaultButton(loginButton);
     }
 
     private void buildForm() {
@@ -65,17 +64,9 @@ public class LoginFrame extends JFrame {
         routeByRole(user);
     }
 
-    /**
-     * Opens the screen that matches the user's role.
-     * ADMIN    -> admin dashboard (users, vehicles, types, reports)
-     * EMPLOYEE -> rentals and vehicle search
-     * CUSTOMER -> vehicle search only
-     * For now all roles open the MainFrame stub. Member 6 builds the real MainFrame
-     * and shows the pages allowed for this role.
-     */
     private void routeByRole(User user) {
         MainFrame main = new MainFrame(user);
         main.setVisible(true);
-        dispose(); // close the login window
+        dispose();
     }
 }

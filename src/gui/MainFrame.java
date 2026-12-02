@@ -9,10 +9,6 @@ import javax.swing.SwingConstants;
 import model.User;
 import service.AuthService;
 
-/**
- * STUB. Member 6 owns the real MainFrame (sidebar, dashboard, navigation).
- * This version only proves that login and role routing work, and has a Logout button.
- */
 public class MainFrame extends JFrame {
 
     public MainFrame(User user) {
