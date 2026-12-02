@@ -14,7 +14,7 @@ public class MainFrame extends JFrame {
     public MainFrame(User user) {
         setTitle("Car Rental Management System");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(480, 260);
+        setSize(480, 300);
         setLocationRelativeTo(null);
 
         String screen;
@@ -40,7 +40,25 @@ public class MainFrame extends JFrame {
             dispose();
         });
 
+        JButton usersButton = new JButton("Users");
+        usersButton.addActionListener(e -> new UserFrame(user).setVisible(true));
+
+        JButton vehiclesButton = new JButton("Vehicles");
+        vehiclesButton.addActionListener(e -> new VehicleFrame().setVisible(true));
+
         JPanel bottom = new JPanel();
+        switch (user.getRole()) {
+            case ADMIN:
+                bottom.add(usersButton);
+                bottom.add(vehiclesButton);
+                break;
+            case EMPLOYEE:
+                bottom.add(vehiclesButton);
+                break;
+            default:
+                usersButton.setText("My Profile");
+                bottom.add(usersButton);
+        }
         bottom.add(logout);
         add(label, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
