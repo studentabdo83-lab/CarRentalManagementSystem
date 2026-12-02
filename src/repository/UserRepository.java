@@ -11,15 +11,10 @@ import java.util.List;
 import model.Role;
 import model.User;
 
-/**
- * Reads and writes data/users.txt.
- * Line format: id|name|username|password|phone|email|role
- */
 public class UserRepository {
 
     private static final String FILE_PATH = "data/users.txt";
 
-    /** Reads all users from the file. Returns an empty list if the file is missing. */
     public List<User> findAll() {
         List<User> users = new ArrayList<>();
         File file = new File(FILE_PATH);
@@ -35,7 +30,7 @@ public class UserRepository {
                 }
                 String[] p = line.split("\\|", -1);
                 if (p.length < 7) {
-                    continue; // skip a broken line
+                    continue;
                 }
                 users.add(new User(p[0], p[1], p[2], p[3], p[4], p[5], Role.valueOf(p[6].trim())));
             }
@@ -45,7 +40,6 @@ public class UserRepository {
         return users;
     }
 
-    /** Writes all users to the file (replaces its content). */
     public void saveAll(List<User> users) {
         File file = new File(FILE_PATH);
         if (file.getParentFile() != null) {
