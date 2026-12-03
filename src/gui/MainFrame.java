@@ -7,7 +7,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import model.User;
+import repository.RentalRepository;
 import service.AuthService;
+import service.RentalService;
 
 public class MainFrame extends JFrame {
 
@@ -46,14 +48,21 @@ public class MainFrame extends JFrame {
         JButton vehiclesButton = new JButton("Vehicles");
         vehiclesButton.addActionListener(e -> new VehicleFrame().setVisible(true));
 
+        RentalService rentalService = new RentalService(new RentalRepository());
+
+        JButton rentalsButton = new JButton("Rentals");
+        rentalsButton.addActionListener(e -> new RentalFrame(rentalService).setVisible(true));
+
         JPanel bottom = new JPanel();
         switch (user.getRole()) {
             case ADMIN:
                 bottom.add(usersButton);
                 bottom.add(vehiclesButton);
+                bottom.add(rentalsButton);
                 break;
             case EMPLOYEE:
                 bottom.add(vehiclesButton);
+                bottom.add(rentalsButton);
                 break;
             default:
                 usersButton.setText("My Profile");
