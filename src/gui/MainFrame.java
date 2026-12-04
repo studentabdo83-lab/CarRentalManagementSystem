@@ -53,12 +53,16 @@ public class MainFrame extends JFrame {
         JButton rentalsButton = new JButton("Rentals");
         rentalsButton.addActionListener(e -> new RentalFrame(rentalService).setVisible(true));
 
+        JButton reportsButton = new JButton("Reports");
+        reportsButton.addActionListener(e -> new ReportsFrame().setVisible(true));
+
         JPanel bottom = new JPanel();
         switch (user.getRole()) {
             case ADMIN:
                 bottom.add(usersButton);
                 bottom.add(vehiclesButton);
                 bottom.add(rentalsButton);
+                bottom.add(reportsButton);
                 break;
             case EMPLOYEE:
                 bottom.add(vehiclesButton);
