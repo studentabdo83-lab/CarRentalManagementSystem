@@ -1,7 +1,22 @@
 package gui;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.MatteBorder;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.util.HashMap;
+import java.util.Map;
 import model.User;
 import model.Role;
 import repository.RentalRepository;
@@ -13,40 +28,118 @@ public class MainFrame extends JFrame {
     private CardLayout cardLayout;
     private JPanel mainPanel;
     private User currentUser;
+    private JLabel pageTitle;
+    private JLabel pageSubtitle;
+    private final Map<String, UiKit.SidebarButton> menuButtons = new HashMap<>();
+    private final Map<String, String> pageSubtitles = new HashMap<>();
 
     public MainFrame(User user) {
         this.currentUser = user;
+        Theme.install();
+
+        pageSubtitles.put("DASHBOARD", "A quick overview of your rental activity");
+        pageSubtitles.put("USERS", "Manage the people who use the system");
+        pageSubtitles.put("VEHICLES", "Fleet inventory, pricing and availability");
+        pageSubtitles.put("RENTALS", "Create, update and close rentals");
+        pageSubtitles.put("REPORTS", "Filtered reports and revenue totals");
+        pageSubtitles.put("PROFILE", "Your account details");
+
         setTitle("Car Rental System - " + user.getName());
-        setSize(1000, 600);
+        setSize(1280, 800);
+        setMinimumSize(new Dimension(1100, 680));
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        getContentPane().setBackground(Theme.BG);
 
         add(createSideMenu(), BorderLayout.WEST);
 
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
+        mainPanel.setBackground(Theme.BG);
 
         RentalRepository rentalRepo = new RentalRepository();
         RentalService rentalService = new RentalService(rentalRepo);
 
-        mainPanel.add(new DashboardPanal(user), "DASHBOARD");
-        mainPanel.add(new UserPanal(user), "USERS");
-        mainPanel.add(new VehiclePanel(), "VEHICLES");
-        mainPanel.add(new RentalPanel(rentalService), "RENTALS");
-        mainPanel.add(new ReportPanel(), "REPORTS");
-        mainPanel.add(new ProfilePanal(user), "PROFILE");
+        mainPanel.add(Theme.page(new DashboardPanal(user)), "DASHBOARD");
+        mainPanel.add(Theme.page(new UserPanal(user)), "USERS");
+        mainPanel.add(Theme.page(new VehiclePanel()), "VEHICLES");
+        mainPanel.add(Theme.page(new RentalPanel(rentalService)), "RENTALS");
+        mainPanel.add(Theme.page(new ReportPanel()), "REPORTS");
+        mainPanel.add(Theme.page(new ProfilePanal(user)), "PROFILE");
 
-        add(mainPanel, BorderLayout.CENTER);
+        JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(Theme.BG);
+        content.add(createHeader(), BorderLayout.NORTH);
+        content.add(mainPanel, BorderLayout.CENTER);
+        add(content, BorderLayout.CENTER);
+
+        Theme.applyDeep(mainPanel);
         cardLayout.show(mainPanel, "DASHBOARD");
+        setActivePage("DASHBOARD");
+    }
+
+    private JPanel createHeader() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(Theme.CARD);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                new MatteBorder(0, 0, 1, 0, Theme.BORDER),
+                new EmptyBorder(14, 26, 14, 26)));
+
+        JPanel titles = new JPanel();
+        titles.setOpaque(false);
+        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
+        pageTitle = new JLabel("Dashboard");
+        pageTitle.setFont(Theme.bold(21));
+        pageTitle.setForeground(Theme.TEXT);
+        pageTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pageSubtitle = new JLabel("A quick overview of your rental activity");
+        pageSubtitle.setFont(Theme.plain(12));
+        pageSubtitle.setForeground(Theme.MUTED);
+        pageSubtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titles.add(pageTitle);
+        titles.add(Box.createVerticalStrut(3));
+        titles.add(pageSubtitle);
+        header.add(titles, BorderLayout.WEST);
+
+        JPanel account = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        account.setOpaque(false);
+        JPanel names = new JPanel();
+        names.setOpaque(false);
+        names.setLayout(new BoxLayout(names, BoxLayout.Y_AXIS));
+        JLabel name = new JLabel(currentUser.getName());
+        name.setFont(Theme.bold(13));
+        name.setForeground(Theme.TEXT);
+        name.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        JLabel role = new JLabel(currentUser.getRole().toString());
+        role.setFont(Theme.plain(11));
+        role.setForeground(Theme.MUTED);
+        role.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        names.add(name);
+        names.add(role);
+        account.add(names);
+        account.add(new UiKit.Avatar(currentUser.getName(), Theme.PRIMARY, 38));
+        header.add(account, BorderLayout.EAST);
+
+        return header;
     }
 
     private JPanel createSideMenu() {
         JPanel side = new JPanel();
         side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
-        side.setBackground(new Color(230, 230, 230));
-        side.setPreferredSize(new Dimension(180, 0));
-        side.setBorder(BorderFactory.createEmptyBorder(20, 10, 20, 10));
+        side.setBackground(Theme.SIDEBAR_BG);
+        side.setPreferredSize(new Dimension(240, 0));
+        side.setBorder(new EmptyBorder(24, 16, 20, 16));
+
+        side.add(createBrand());
+        side.add(Box.createVerticalStrut(26));
+
+        JLabel section = new JLabel("MENU");
+        section.setFont(Theme.bold(10));
+        section.setForeground(Theme.SIDEBAR_MUTED);
+        section.setAlignmentX(Component.LEFT_ALIGNMENT);
+        section.setBorder(new EmptyBorder(0, 10, 8, 0));
+        side.add(section);
 
         addMenuButton(side, "Dashboard", "DASHBOARD");
 
@@ -63,7 +156,38 @@ public class MainFrame extends JFrame {
 
         addMenuButton(side, "Profile", "PROFILE");
         side.add(Box.createVerticalGlue());
-        JButton logoutBtn = new JButton("Logout");
+
+        JPanel divider = new JPanel();
+        divider.setBackground(Theme.SIDEBAR_ITEM);
+        divider.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        divider.setPreferredSize(new Dimension(208, 1));
+        divider.setAlignmentX(Component.LEFT_ALIGNMENT);
+        side.add(divider);
+        side.add(Box.createVerticalStrut(14));
+
+        JPanel account = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        account.setOpaque(false);
+        account.setAlignmentX(Component.LEFT_ALIGNMENT);
+        account.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        account.add(new UiKit.Avatar(currentUser.getName(), Color.WHITE, 36));
+        JPanel names = new JPanel();
+        names.setOpaque(false);
+        names.setLayout(new BoxLayout(names, BoxLayout.Y_AXIS));
+        JLabel name = new JLabel(currentUser.getName());
+        name.setFont(Theme.bold(12));
+        name.setForeground(Color.WHITE);
+        name.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel role = new JLabel(currentUser.getRole().toString());
+        role.setFont(Theme.plain(11));
+        role.setForeground(Theme.SIDEBAR_MUTED);
+        role.setAlignmentX(Component.LEFT_ALIGNMENT);
+        names.add(name);
+        names.add(role);
+        account.add(names);
+        side.add(account);
+        side.add(Box.createVerticalStrut(12));
+
+        JButton logoutBtn = new UiKit.SidebarButton("Logout", "logout");
         logoutBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         logoutBtn.setMaximumSize(new Dimension(160, 35));
         logoutBtn.addActionListener(e -> {
@@ -75,12 +199,83 @@ public class MainFrame extends JFrame {
 
         return side;
     }
+
+    private JPanel createBrand() {
+        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        brand.setOpaque(false);
+        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
+        brand.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+
+        JPanel logo = new JPanel() {
+            @Override
+            protected void paintComponent(java.awt.Graphics graphics) {
+                java.awt.Graphics2D g = (java.awt.Graphics2D) graphics.create();
+                g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                        java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(Theme.PRIMARY);
+                g.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                g.dispose();
+                UiKit.icon("car", Color.WHITE, 22).paintIcon(this, graphics, 8, 8);
+            }
+        };
+        logo.setOpaque(false);
+        logo.setPreferredSize(new Dimension(38, 38));
+        brand.add(logo);
+
+        JPanel text = new JPanel();
+        text.setOpaque(false);
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+        JLabel title = new JLabel("CarRental");
+        title.setFont(Theme.bold(17));
+        title.setForeground(Color.WHITE);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel sub = new JLabel("Management System");
+        sub.setFont(Theme.plain(10));
+        sub.setForeground(Theme.SIDEBAR_MUTED);
+        sub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        text.add(title);
+        text.add(sub);
+        brand.add(text);
+        return brand;
+    }
+
     private void addMenuButton(JPanel side, String text, String page) {
-        JButton btn = new JButton(text);
+        UiKit.SidebarButton btn = new UiKit.SidebarButton(text, iconFor(page));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(160, 35));
-        btn.addActionListener(e -> cardLayout.show(mainPanel, page));
+        btn.addActionListener(e -> {
+            cardLayout.show(mainPanel, page);
+            setActivePage(page);
+        });
+        menuButtons.put(page, btn);
         side.add(btn);
-        side.add(Box.createVerticalStrut(10));
+        side.add(Box.createVerticalStrut(6));
+    }
+
+    private String iconFor(String page) {
+        switch (page) {
+            case "USERS":
+                return "users";
+            case "VEHICLES":
+                return "car";
+            case "RENTALS":
+                return "calendar";
+            case "REPORTS":
+                return "chart";
+            case "PROFILE":
+                return "user";
+            default:
+                return "dashboard";
+        }
+    }
+
+    private void setActivePage(String page) {
+        for (Map.Entry<String, UiKit.SidebarButton> entry : menuButtons.entrySet()) {
+            entry.getValue().setActive(entry.getKey().equals(page));
+        }
+        UiKit.SidebarButton button = menuButtons.get(page);
+        if (button != null && pageTitle != null) {
+            pageTitle.setText(button.getText());
+            pageSubtitle.setText(pageSubtitles.getOrDefault(page, ""));
+        }
     }
 }
