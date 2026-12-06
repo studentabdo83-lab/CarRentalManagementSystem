@@ -40,6 +40,7 @@ public class MainFrame extends JFrame {
         pageSubtitles.put("DASHBOARD", "A quick overview of your rental activity");
         pageSubtitles.put("USERS", "Manage the people who use the system");
         pageSubtitles.put("VEHICLES", "Fleet inventory, pricing and availability");
+        pageSubtitles.put("VEHICLE_TYPES", "Vehicle categories used when adding a vehicle");
         pageSubtitles.put("RENTALS", "Create, update and close rentals");
         pageSubtitles.put("REPORTS", "Filtered reports and revenue totals");
         pageSubtitles.put("PROFILE", "Your account details");
@@ -64,6 +65,9 @@ public class MainFrame extends JFrame {
         mainPanel.add(Theme.page(new DashboardPanal(user)), "DASHBOARD");
         mainPanel.add(Theme.page(new UserPanal(user)), "USERS");
         mainPanel.add(Theme.page(new VehiclePanel()), "VEHICLES");
+        if (currentUser.getRole() == Role.ADMIN) {
+            mainPanel.add(Theme.page(vehicleTypesPage()), "VEHICLE_TYPES");
+        }
         mainPanel.add(Theme.page(new RentalPanel(rentalService)), "RENTALS");
         mainPanel.add(Theme.page(new ReportPanel()), "REPORTS");
         mainPanel.add(Theme.page(new ProfilePanal(user)), "PROFILE");
@@ -147,6 +151,7 @@ public class MainFrame extends JFrame {
             addMenuButton(side, "Users", "USERS");
             addMenuButton(side, "Rentals", "RENTALS");
             addMenuButton(side, "Vehicles", "VEHICLES");
+            addMenuButton(side, "Vehicle Types", "VEHICLE_TYPES");
             addMenuButton(side, "Reports", "REPORTS");
         }
         if ( currentUser.getRole() == Role.EMPLOYEE) {
@@ -239,6 +244,47 @@ public class MainFrame extends JFrame {
         return brand;
     }
 
+    private JPanel vehicleTypesPage() {
+        UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout(0, 16));
+        card.setBorder(new EmptyBorder(20, 24, 22, 24));
+
+        JPanel heading = new JPanel();
+        heading.setOpaque(false);
+        heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
+
+        JLabel title = new JLabel("Vehicle types");
+        title.setFont(Theme.bold(16));
+        title.setForeground(Theme.TEXT);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel hint = new JLabel("A vehicle can only be added when its type already exists in this list.");
+        hint.setFont(Theme.plain(12));
+        hint.setForeground(Theme.MUTED);
+        hint.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        heading.add(title);
+        heading.add(Box.createVerticalStrut(4));
+        heading.add(hint);
+        card.add(heading, BorderLayout.NORTH);
+
+        VehicleTypePanel typePanel = new VehicleTypePanel();
+        typePanel.setOpaque(false);
+        clearBackgrounds(typePanel);
+        card.add(typePanel, BorderLayout.CENTER);
+        return card;
+    }
+
+    private void clearBackgrounds(Component component) {
+        if (component instanceof JPanel) {
+            ((JPanel) component).setOpaque(false);
+        }
+        if (component instanceof java.awt.Container) {
+            for (Component child : ((java.awt.Container) component).getComponents()) {
+                clearBackgrounds(child);
+            }
+        }
+    }
+
     private void addMenuButton(JPanel side, String text, String page) {
         UiKit.SidebarButton btn = new UiKit.SidebarButton(text, iconFor(page));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -257,6 +303,8 @@ public class MainFrame extends JFrame {
                 return "users";
             case "VEHICLES":
                 return "car";
+            case "VEHICLE_TYPES":
+                return "key";
             case "RENTALS":
                 return "calendar";
             case "REPORTS":
