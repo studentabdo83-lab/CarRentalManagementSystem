@@ -72,8 +72,8 @@ public class CustomerVehiclesPanel extends JPanel {
     private final VehicleService vehicleService = new VehicleService();
     private final RentalService rentalService = new RentalService(new RentalRepository());
 
-    private final JTextField searchBrandField = new FlatField(12);
-    private final JTextField maxPriceField = new FlatField(8);
+    private final JTextField searchBrandField = new JTextField(12);
+    private final JTextField maxPriceField = new JTextField(8);
     private final JCheckBox availableOnlyBox = new JCheckBox("Available only", true);
 
     private final JPanel cardsPanel = new CardGrid(new WrapLayout(FlowLayout.LEFT, 14, 14));
@@ -85,8 +85,8 @@ public class CustomerVehiclesPanel extends JPanel {
     private final JLabel typeValue = valueLabel();
     private final JLabel priceValue = valueLabel();
     private final JLabel statusValue = valueLabel();
-    private final JTextField startDateField = new FlatField(10);
-    private final JTextField returnDateField = new FlatField(10);
+    private final JTextField startDateField = new JTextField(10);
+    private final JTextField returnDateField = new JTextField(10);
     private final JLabel totalValue = valueLabel();
     private final JButton rentButton = new JButton("Rent");
 
@@ -156,7 +156,7 @@ public class CustomerVehiclesPanel extends JPanel {
         UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout(0, 12));
         card.setBorder(new EmptyBorder(18, 20, 18, 20));
 
-        card.add(heading("Find a car", "Search by brand or by the most you want to pay per day."),
+        card.add(heading("Find a car", "Search by brand or model, and by the most you want to pay per day."),
                 BorderLayout.NORTH);
 
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
@@ -171,7 +171,7 @@ public class CustomerVehiclesPanel extends JPanel {
         availableOnlyBox.setFocusPainted(false);
         availableOnlyBox.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        row.add(new JLabel("Brand:"));
+        row.add(new JLabel("Brand or model:"));
         row.add(searchBrandField);
         row.add(new JLabel("Max price per day:"));
         row.add(maxPriceField);
@@ -328,7 +328,7 @@ public class CustomerVehiclesPanel extends JPanel {
 
     private void loadVehicles() {
         try {
-            String brand = searchBrandField.getText().trim();
+            String brand = searchBrandField.getText().trim().toLowerCase();
             double maxPrice = 0;
             String maxPriceText = maxPriceField.getText().trim();
             if (!maxPriceText.isEmpty()) {
@@ -342,9 +342,12 @@ public class CustomerVehiclesPanel extends JPanel {
 
             loadTypeNames();
 
-            List<Vehicle> found = vehicleService.searchVehicles(brand, "", maxPrice);
+            List<Vehicle> found = vehicleService.searchVehicles("", "", maxPrice);
             vehicles = new ArrayList<>();
             for (Vehicle vehicle : found) {
+                if (!matchesQuery(vehicle, brand)) {
+                    continue;
+                }
                 if (availableOnlyBox.isSelected() && vehicle.getStatus() != VehicleStatus.AVAILABLE) {
                     continue;
                 }
@@ -354,6 +357,15 @@ public class CustomerVehiclesPanel extends JPanel {
         } catch (Exception ex) {
             showMessage(ex.getMessage());
         }
+    }
+
+    private static boolean matchesQuery(Vehicle vehicle, String query) {
+        if (query == null || query.isEmpty()) {
+            return true;
+        }
+        String brand = vehicle.getBrand() == null ? "" : vehicle.getBrand().toLowerCase();
+        String model = vehicle.getModel() == null ? "" : vehicle.getModel().toLowerCase();
+        return brand.contains(query) || model.contains(query);
     }
 
     private void loadTypeNames() {
@@ -898,46 +910,6 @@ public class CustomerVehiclesPanel extends JPanel {
                 "Rent a car",
                 JOptionPane.WARNING_MESSAGE
         );
-    }
-
-    /** Text field that keeps the themed rounded outline but never paints over its own text. */
-    private static final class FlatField extends JTextField {
-
-        private static final long serialVersionUID = 1L;
-
-        FlatField(int columns) {
-            super(columns);
-        }
-
-        @Override
-        public void setBorder(Border border) {
-            super.setBorder(new FieldBorder());
-        }
-    }
-
-    private static final class FieldBorder extends javax.swing.border.AbstractBorder {
-
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        public void paintBorder(Component component, java.awt.Graphics graphics, int x, int y, int width, int height) {
-            Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(component.isFocusOwner() ? Theme.PRIMARY : Theme.BORDER);
-            g.drawRoundRect(x, y, width - 1, height - 1, 10, 10);
-            g.dispose();
-        }
-
-        @Override
-        public Insets getBorderInsets(Component component) {
-            return new Insets(7, 10, 7, 10);
-        }
-
-        @Override
-        public Insets getBorderInsets(Component component, Insets into) {
-            into.set(7, 10, 7, 10);
-            return into;
-        }
     }
 
     /** Column that fills the width of the details scroll pane and keeps its own height. */
