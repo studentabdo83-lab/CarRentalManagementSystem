@@ -38,7 +38,7 @@ public class VehicleRepository {
 
             String[] data = line.split("\\|", -1);
 
-            if (data.length != 7) {
+            if (data.length < 7) {
                 continue;
             }
 
@@ -51,6 +51,10 @@ public class VehicleRepository {
                     data[5],
                     VehicleStatus.valueOf(data[6])
             );
+
+            if (data.length > 7 && !data[7].trim().isEmpty()) {
+                vehicle.setImage(data[7].trim());
+            }
 
             vehicles.add(vehicle);
         }
@@ -95,6 +99,10 @@ public class VehicleRepository {
 
             if (vehicles.get(i).getId().equalsIgnoreCase(updatedVehicle.getId())) {
 
+                if (updatedVehicle.getImage() == null || updatedVehicle.getImage().trim().isEmpty()) {
+                    updatedVehicle.setImage(vehicles.get(i).getImage());
+                }
+
                 vehicles.set(i, updatedVehicle);
 
                 saveAllVehicles(vehicles);
@@ -136,6 +144,10 @@ public boolean deleteVehicle(String id) throws IOException {
                     vehicle.getDailyPrice() + "|" +
                     vehicle.getTypeId() + "|" +
                     vehicle.getStatus();
+
+            if (vehicle.getImage() != null && !vehicle.getImage().trim().isEmpty()) {
+                line = line + "|" + vehicle.getImage().trim();
+            }
 
             lines.add(line);
         }
