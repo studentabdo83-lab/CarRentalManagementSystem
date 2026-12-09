@@ -32,6 +32,10 @@ public class MainFrame extends JFrame {
     private JLabel pageSubtitle;
     private final Map<String, UiKit.SidebarButton> menuButtons = new HashMap<>();
     private final Map<String, String> pageSubtitles = new HashMap<>();
+    private JLabel headerName;
+    private JLabel headerRole;
+    private JLabel sideName;
+    private JLabel sideRole;
 
     public MainFrame(User user) {
         this.currentUser = user;
@@ -74,7 +78,11 @@ public class MainFrame extends JFrame {
         }
         mainPanel.add(Theme.page(new RentalPanel(rentalService)), "RENTALS");
         mainPanel.add(Theme.page(new ReportPanel()), "REPORTS");
-        mainPanel.add(Theme.page(new ProfilePanal(user)), "PROFILE");
+        if (currentUser.getRole() == Role.CUSTOMER) {
+            mainPanel.add(Theme.page(new MyProfilePanel(user, this::refreshAccount)), "PROFILE");
+        } else {
+            mainPanel.add(Theme.page(new ProfilePanal(user)), "PROFILE");
+        }
 
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(Theme.BG);
@@ -115,16 +123,16 @@ public class MainFrame extends JFrame {
         JPanel names = new JPanel();
         names.setOpaque(false);
         names.setLayout(new BoxLayout(names, BoxLayout.Y_AXIS));
-        JLabel name = new JLabel(currentUser.getName());
-        name.setFont(Theme.bold(13));
-        name.setForeground(Theme.TEXT);
-        name.setAlignmentX(Component.RIGHT_ALIGNMENT);
-        JLabel role = new JLabel(currentUser.getRole().toString());
-        role.setFont(Theme.plain(11));
-        role.setForeground(Theme.MUTED);
-        role.setAlignmentX(Component.RIGHT_ALIGNMENT);
-        names.add(name);
-        names.add(role);
+        headerName = new JLabel(currentUser.getName());
+        headerName.setFont(Theme.bold(13));
+        headerName.setForeground(Theme.TEXT);
+        headerName.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        headerRole = new JLabel(currentUser.getRole().toString());
+        headerRole.setFont(Theme.plain(11));
+        headerRole.setForeground(Theme.MUTED);
+        headerRole.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        names.add(headerName);
+        names.add(headerRole);
         account.add(names);
         account.add(new UiKit.Avatar(currentUser.getName(), Theme.PRIMARY, 38));
         header.add(account, BorderLayout.EAST);
@@ -185,16 +193,16 @@ public class MainFrame extends JFrame {
         JPanel names = new JPanel();
         names.setOpaque(false);
         names.setLayout(new BoxLayout(names, BoxLayout.Y_AXIS));
-        JLabel name = new JLabel(currentUser.getName());
-        name.setFont(Theme.bold(12));
-        name.setForeground(Color.WHITE);
-        name.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel role = new JLabel(currentUser.getRole().toString());
-        role.setFont(Theme.plain(11));
-        role.setForeground(Theme.SIDEBAR_MUTED);
-        role.setAlignmentX(Component.LEFT_ALIGNMENT);
-        names.add(name);
-        names.add(role);
+        sideName = new JLabel(currentUser.getName());
+        sideName.setFont(Theme.bold(12));
+        sideName.setForeground(Color.WHITE);
+        sideName.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sideRole = new JLabel(currentUser.getRole().toString());
+        sideRole.setFont(Theme.plain(11));
+        sideRole.setForeground(Theme.SIDEBAR_MUTED);
+        sideRole.setAlignmentX(Component.LEFT_ALIGNMENT);
+        names.add(sideName);
+        names.add(sideRole);
         account.add(names);
         side.add(account);
         side.add(Box.createVerticalStrut(12));
@@ -320,6 +328,22 @@ public class MainFrame extends JFrame {
                 return "user";
             default:
                 return "dashboard";
+        }
+    }
+
+    private void refreshAccount() {
+        setTitle("Car Rental System - " + currentUser.getName());
+        if (headerName != null) {
+            headerName.setText(currentUser.getName());
+        }
+        if (headerRole != null) {
+            headerRole.setText(currentUser.getRole().toString());
+        }
+        if (sideName != null) {
+            sideName.setText(currentUser.getName());
+        }
+        if (sideRole != null) {
+            sideRole.setText(currentUser.getRole().toString());
         }
     }
 
