@@ -319,8 +319,6 @@ public final class Theme {
         public void paintBorder(Component c, Graphics graphics, int x, int y, int width, int height) {
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(CARD);
-            g.fillRoundRect(x, y, width - 1, height - 1, radius, radius);
             g.setColor(c.isFocusOwner() ? PRIMARY : color);
             g.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
             g.dispose();
