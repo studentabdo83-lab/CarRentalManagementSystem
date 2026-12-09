@@ -28,6 +28,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -35,11 +36,18 @@ import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -581,7 +589,226 @@ public class CustomerVehiclesPanel extends JPanel {
 
     private ImageIcon imageFor(Vehicle vehicle, int width, int height) {
         ImageIcon icon = loadImage(vehicle.getImage(), width, height);
-        return icon == null ? placeholder(width, height) : icon;
+        return icon == null ? new ImageIcon(drawVehicleArt(vehicle, width, height, typeLabel(vehicle))) : icon;
+    }
+
+    private static final Color[] ART_COLORS = {
+            new Color(0xD64545), new Color(0x2F6FED), new Color(0x14A08C), new Color(0xF0A63A),
+            new Color(0x6B5CA5), new Color(0x4E8A5A), new Color(0xC24E7E), new Color(0x3B6E8F),
+            new Color(0xB0662E), new Color(0x5F6B7A), new Color(0x7A8B2F), new Color(0x7E3F4F),
+            new Color(0x2D9BC4), new Color(0xA8443C), new Color(0x3E8E5C), new Color(0xD98A3E),
+            new Color(0x5A6FD6)
+    };
+
+    /** Body colour of the drawn illustration: fixed palette, picked from the vehicle id only. */
+    static Color artColor(Vehicle vehicle) {
+        String key = vehicle.getId() == null ? "" : vehicle.getId().trim().toUpperCase();
+        if (key.isEmpty()) {
+            key = (vehicle.getBrand() == null ? "" : vehicle.getBrand())
+                    + (vehicle.getModel() == null ? "" : vehicle.getModel());
+        }
+        return ART_COLORS[Math.floorMod(key.hashCode(), ART_COLORS.length)];
+    }
+
+    /**
+     * Draws the picture of one car: a flat side view whose colour comes from the
+     * vehicle id and whose shape follows the vehicle type. Used whenever the
+     * vehicle has no image file, and to make the bundled pictures.
+     */
+    public static BufferedImage drawVehicleArt(Vehicle vehicle, int width, int height, String typeName) {
+        int w = Math.max(width, 32);
+        int h = Math.max(height, 18);
+        BufferedImage image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        g.scale(w / 640.0, h / 360.0);
+
+        Color body = artColor(vehicle);
+
+        g.setPaint(new GradientPaint(0, 0, mix(Color.WHITE, body, 0.10), 0, 360, mix(Color.WHITE, body, 0.03)));
+        g.fillRect(0, 0, 640, 360);
+
+        g.setColor(mix(Color.WHITE, body, 0.20));
+        g.fillRect(0, 292, 640, 68);
+
+        ArtShape s = shapeFor(typeName);
+        double groundY = 292;
+        double wheelY = groundY - s.wheelR;
+
+        g.setColor(new Color(0, 0, 0, 36));
+        g.fill(new Ellipse2D.Double(s.rearBumperX - 14, groundY - 10, (s.frontBumperX - s.rearBumperX) + 28, 26));
+
+        Area shell = new Area(bodyPath(s));
+        double archR = s.wheelR + 6;
+        shell.subtract(new Area(new Ellipse2D.Double(s.rearWheelX - archR, wheelY - archR, archR * 2, archR * 2)));
+        shell.subtract(new Area(new Ellipse2D.Double(s.frontWheelX - archR, wheelY - archR, archR * 2, archR * 2)));
+
+        g.setColor(body);
+        g.fill(shell);
+
+        Shape clip = g.getClip();
+        g.clip(shell);
+        g.setColor(mix(body, Color.BLACK, 0.16));
+        g.fillRect(0, (int) s.bodyBottom - 18, 640, 42);
+        g.setColor(new Color(255, 255, 255, 64));
+        g.fillRect(0, (int) s.beltY + 1, 640, 8);
+        g.setClip(clip);
+
+        double glassRearX = s.cabinRearX + 18;
+        double glassFrontX = s.cabinFrontX - 20;
+        double glassTopRearX = s.roofRearX + 12;
+        double glassTopFrontX = s.roofFrontX - 14;
+        Path2D glass = new Path2D.Double();
+        glass.moveTo(glassRearX, s.beltY - 6);
+        glass.lineTo(glassTopRearX, s.roofY + 12);
+        glass.lineTo(glassTopFrontX, s.roofY + 12);
+        glass.lineTo(glassFrontX, s.beltY - 6);
+        glass.closePath();
+        g.setPaint(new GradientPaint(0, (float) s.roofY, new Color(0xEAF2F9), 0, (float) s.beltY, new Color(0xB7CFE3)));
+        g.fill(glass);
+
+        double pillarX = glassTopRearX + (glassTopFrontX - glassTopRearX) * 0.45;
+        g.setColor(mix(body, Color.BLACK, 0.05));
+        g.fill(new RoundRectangle2D.Double(pillarX - 5, s.roofY + 11, 10, s.beltY - s.roofY - 17, 4, 4));
+
+        g.setColor(mix(body, Color.BLACK, 0.20));
+        g.setStroke(new BasicStroke(2f));
+        double doorX = pillarX + (glassFrontX - pillarX) * 0.55;
+        g.draw(new Line2D.Double(doorX, s.beltY + 6, doorX, s.bodyBottom - 10));
+        g.setStroke(new BasicStroke(1f));
+
+        g.setColor(mix(body, Color.BLACK, 0.30));
+        g.fill(new RoundRectangle2D.Double(pillarX + 10, s.beltY + 16, 26, 7, 6, 6));
+        g.fill(new RoundRectangle2D.Double(pillarX + 56, s.beltY + 16, 26, 7, 6, 6));
+
+        g.setColor(new Color(0xFDF6DA));
+        g.fill(new RoundRectangle2D.Double(s.frontBumperX - 32, s.hoodY + 12, 25, 13, 8, 8));
+        g.setColor(new Color(0xE2574C));
+        g.fill(new RoundRectangle2D.Double(s.rearBumperX + 4, s.beltY + 10, 16, 15, 7, 7));
+
+        g.setColor(mix(body, Color.BLACK, 0.10));
+        g.fill(new RoundRectangle2D.Double(glassFrontX - 8, s.beltY - 26, 19, 11, 6, 6));
+
+        if (isSuv(typeName)) {
+            g.setColor(mix(body, Color.BLACK, 0.24));
+            g.fill(new RoundRectangle2D.Double(s.roofRearX + 24, s.roofY - 8,
+                    s.roofFrontX - s.roofRearX - 48, 8, 6, 6));
+        }
+
+        drawWheel(g, s.rearWheelX, wheelY, s.wheelR);
+        drawWheel(g, s.frontWheelX, wheelY, s.wheelR);
+
+        g.dispose();
+        return image;
+    }
+
+    private static void drawWheel(Graphics2D g, double cx, double cy, double r) {
+        g.setColor(new Color(0x2B3038));
+        g.fill(new Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
+        g.setColor(new Color(0xD7DDE4));
+        g.fill(new Ellipse2D.Double(cx - r * 0.62, cy - r * 0.62, r * 1.24, r * 1.24));
+        g.setColor(new Color(0x8C97A3));
+        g.fill(new Ellipse2D.Double(cx - r * 0.3, cy - r * 0.3, r * 0.6, r * 0.6));
+    }
+
+    private static boolean isSuv(String typeName) {
+        return typeName != null && typeName.toLowerCase().contains("suv");
+    }
+
+    private static ArtShape shapeFor(String typeName) {
+        String name = typeName == null ? "" : typeName.toLowerCase();
+        ArtShape s = new ArtShape();
+        if (name.contains("suv")) {
+            s.wheelR = 40;
+            s.rearWheelX = 172;
+            s.frontWheelX = 480;
+            s.bodyBottom = 253;
+            s.beltY = 186;
+            s.hoodY = 196;
+            s.roofY = 106;
+            s.rearBumperX = 56;
+            s.frontBumperX = 586;
+            s.cabinRearX = 236;
+            s.cabinFrontX = 486;
+            s.roofRearX = 300;
+            s.roofFrontX = 408;
+        } else if (name.contains("economy") || name.contains("hatch") || name.contains("compact")) {
+            s.wheelR = 31;
+            s.rearWheelX = 190;
+            s.frontWheelX = 459;
+            s.bodyBottom = 272;
+            s.beltY = 204;
+            s.hoodY = 212;
+            s.roofY = 128;
+            s.rearBumperX = 118;
+            s.frontBumperX = 521;
+            s.cabinRearX = 226;
+            s.cabinFrontX = 466;
+            s.roofRearX = 276;
+            s.roofFrontX = 406;
+        } else {
+            s.wheelR = 36;
+            s.rearWheelX = 174;
+            s.frontWheelX = 478;
+            s.bodyBottom = 268;
+            s.beltY = 200;
+            s.hoodY = 208;
+            s.roofY = 134;
+            s.rearBumperX = 62;
+            s.frontBumperX = 578;
+            s.cabinRearX = 250;
+            s.cabinFrontX = 470;
+            s.roofRearX = 300;
+            s.roofFrontX = 400;
+        }
+        return s;
+    }
+
+    private static Path2D bodyPath(ArtShape s) {
+        double r = 10;
+        Path2D.Double p = new Path2D.Double();
+        p.moveTo(s.rearBumperX + r, s.bodyBottom);
+        p.lineTo(s.frontBumperX - r, s.bodyBottom);
+        p.quadTo(s.frontBumperX, s.bodyBottom, s.frontBumperX, s.bodyBottom - r);
+        p.lineTo(s.frontBumperX, s.hoodY + 16);
+        p.quadTo(s.frontBumperX, s.hoodY, s.frontBumperX - 18, s.hoodY - 2);
+        p.lineTo(s.cabinFrontX, s.beltY);
+        p.lineTo(s.roofFrontX, s.roofY + 8);
+        p.quadTo(s.roofFrontX - 6, s.roofY, s.roofFrontX - 24, s.roofY);
+        p.lineTo(s.roofRearX + 18, s.roofY);
+        p.quadTo(s.roofRearX + 2, s.roofY, s.roofRearX - 4, s.roofY + 9);
+        p.lineTo(s.cabinRearX, s.beltY);
+        p.lineTo(s.rearBumperX + 16, s.beltY + 6);
+        p.quadTo(s.rearBumperX, s.beltY + 9, s.rearBumperX, s.beltY + 22);
+        p.lineTo(s.rearBumperX, s.bodyBottom - r);
+        p.quadTo(s.rearBumperX, s.bodyBottom, s.rearBumperX + r, s.bodyBottom);
+        p.closePath();
+        return p;
+    }
+
+    private static Color mix(Color base, Color other, double amount) {
+        double keep = 1.0 - amount;
+        return new Color(
+                (int) Math.round(base.getRed() * keep + other.getRed() * amount),
+                (int) Math.round(base.getGreen() * keep + other.getGreen() * amount),
+                (int) Math.round(base.getBlue() * keep + other.getBlue() * amount));
+    }
+
+    private static final class ArtShape {
+        double wheelR;
+        double rearWheelX;
+        double frontWheelX;
+        double bodyBottom;
+        double beltY;
+        double hoodY;
+        double roofY;
+        double rearBumperX;
+        double frontBumperX;
+        double cabinRearX;
+        double cabinFrontX;
+        double roofRearX;
+        double roofFrontX;
     }
 
     private static ImageIcon loadImage(String path, int width, int height) {
