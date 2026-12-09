@@ -1,0 +1,15 @@
+Car photos used by the customer Vehicles screen.
+All pictures are from Wikimedia Commons and are free to reuse under the licence named on each line.
+Each file was cropped to 16:9 and resized to 640x360 for the cards; nothing else was changed.
+
+file | subject | source page | licence | photographer
+assets/cars/toyota-corolla.jpg | Toyota Corolla (2019-2022 sedan) | https://commons.wikimedia.org/wiki/File:2019-2022_Toyota_Corolla.jpg | CC0 | TTTNIS
+assets/cars/honda-civic.jpg | Honda Civic (2021, 11th generation sedan) | https://commons.wikimedia.org/wiki/File:Honda_Civic_(2021)_sedan_Sport_DSC_7056.jpg | CC BY-SA 4.0 | Alexander-93
+assets/cars/hyundai-elantra.jpg | Hyundai Elantra (2020, CN7 sedan) | https://commons.wikimedia.org/wiki/File:2020_Hyundai_Elantra_Essential_in_Fiery_Red,_front_left,_2021-04-23.jpg | CC BY-SA 4.0 | Elise240SX
+assets/cars/nissan-sunny.jpg | Nissan Versa (2021) - same car as the Nissan Sunny sold in Egypt | https://commons.wikimedia.org/wiki/File:2021_Nissan_Versa_S,_Front_Left,_04-11-2021.jpg | CC BY-SA 4.0 | SsmIntrigue
+assets/cars/toyota-rav4.jpg | Toyota RAV4 Hybrid (XA50) | https://commons.wikimedia.org/wiki/File:Toyota_RAV4_Hybrid_(XA50)_DSC_2709.jpg | CC BY-SA 4.0 | Alexander Migl
+assets/cars/jeep-compass.jpg | Jeep Compass (2021) | https://commons.wikimedia.org/wiki/File:2021_Jeep_Compass_Limited_4WD_in_Billet_Silver_Metallic,_front_left.jpg | CC BY-SA 3.0 | Mr.choppers
+assets/cars/hyundai-tucson.jpg | Hyundai Tucson (2022, NX4) | https://commons.wikimedia.org/wiki/File:2022_Hyundai_Tucson_SEL_with_HTRAC_All_Wheel_Drive.jpg | CC BY-SA 4.0 | MercurySable99
+assets/cars/kia-picanto.jpg | Kia Picanto (2021) | https://commons.wikimedia.org/wiki/File:2021_KIA_Picanto_1_DPi_-_998cc_1.0_(66PS)_Petrol_-_Blue_Breeze_-_03-2024,_Front.jpg | CC BY 4.0 | Harvey Bold
+assets/cars/chevrolet-spark.jpg | Chevrolet Spark (2021) | https://commons.wikimedia.org/wiki/File:2021_Chevrolet_Spark_1LT,_front_left.jpg | CC BY-SA 4.0 | MercurySable99
+assets/cars/suzuki-swift.jpg | Suzuki Swift (2021) | https://commons.wikimedia.org/wiki/File:2021_Suzuki_Swift_GLX.jpg | CC BY-SA 4.0 | Chanokchon
