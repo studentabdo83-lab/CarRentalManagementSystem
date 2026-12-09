@@ -903,6 +903,8 @@ public class CustomerVehiclesPanel extends JPanel {
     /** Text field that keeps the themed rounded outline but never paints over its own text. */
     private static final class FlatField extends JTextField {
 
+        private static final long serialVersionUID = 1L;
+
         FlatField(int columns) {
             super(columns);
         }
@@ -914,6 +916,8 @@ public class CustomerVehiclesPanel extends JPanel {
     }
 
     private static final class FieldBorder extends javax.swing.border.AbstractBorder {
+
+        private static final long serialVersionUID = 1L;
 
         @Override
         public void paintBorder(Component component, java.awt.Graphics graphics, int x, int y, int width, int height) {
@@ -938,6 +942,8 @@ public class CustomerVehiclesPanel extends JPanel {
 
     /** Column that fills the width of the details scroll pane and keeps its own height. */
     private static final class Column extends JPanel implements Scrollable {
+
+        private static final long serialVersionUID = 1L;
 
         Column() {
             super();
