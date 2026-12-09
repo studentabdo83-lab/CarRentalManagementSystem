@@ -56,7 +56,7 @@ public final class Theme {
 
     private static final Map<String, Color[]> BADGES = new HashMap<>();
     private static final Set<String> PRIMARY_BUTTONS = new HashSet<>(Arrays.asList(
-            "Login", "Add", "Create Rental", "Generate Report", "Update My Profile", "Search"));
+            "Login", "Add", "Create Rental", "Generate Report", "Update My Profile", "Search", "Save Changes"));
     private static final Set<String> DANGER_BUTTONS = new HashSet<>(Arrays.asList(
             "Delete", "Cancel Rental"));
 
