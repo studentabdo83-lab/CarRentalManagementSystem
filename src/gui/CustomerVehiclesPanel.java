@@ -1,12 +1,14 @@
 package gui;
 
-import model.Rental;
-import model.RentalStatus;
+import model.RentalRequest;
+import model.RentalRequestStatus;
 import model.User;
 import model.Vehicle;
 import model.VehicleStatus;
 import model.VehicleType;
 import repository.RentalRepository;
+import repository.RentalRequestRepository;
+import service.RentalRequestService;
 import service.RentalService;
 import service.VehicleService;
 import service.VehicleTypeService;
@@ -21,7 +23,9 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.Scrollable;
 import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
@@ -71,6 +75,19 @@ public class CustomerVehiclesPanel extends JPanel {
     private final User customer;
     private final VehicleService vehicleService = new VehicleService();
     private final RentalService rentalService = new RentalService(new RentalRepository());
+    private final RentalRequestService requestService =
+            new RentalRequestService(new RentalRequestRepository(), rentalService);
+
+    private final DefaultTableModel requestsModel = new DefaultTableModel(
+            new Object[]{"Car", "From", "To", "Price/day", "Status"}, 0) {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    private final JTable requestsTable = new JTable(requestsModel);
 
     private final JTextField searchBrandField = new JTextField(12);
     private final JTextField maxPriceField = new JTextField(8);
@@ -105,11 +122,12 @@ public class CustomerVehiclesPanel extends JPanel {
 
         UiKit.CardPanel listCard = new UiKit.CardPanel(new BorderLayout(0, 14));
         listCard.setBorder(new EmptyBorder(18, 20, 18, 20));
-        listCard.add(heading("Cars", "Click a car to see its details and rent it."), BorderLayout.NORTH);
+        listCard.add(heading("Cars", "Click a car to see its details and send a rental request."), BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(cardsPanel);
         scroll.setBorder(new LineBorder(Theme.BORDER, 1, true));
         scroll.getVerticalScrollBar().setUnitIncrement(18);
         listCard.add(scroll, BorderLayout.CENTER);
+        listCard.add(buildRequestsCard(), BorderLayout.SOUTH);
 
         JPanel body = new JPanel(new BorderLayout(16, 0));
         body.setOpaque(false);
@@ -354,6 +372,7 @@ public class CustomerVehiclesPanel extends JPanel {
                 vehicles.add(vehicle);
             }
             displayVehicles();
+            refreshRequests();
         } catch (Exception ex) {
             showMessage(ex.getMessage());
         }
@@ -612,38 +631,100 @@ public class CustomerVehiclesPanel extends JPanel {
                             + "From " + start + " to " + end + "\n"
                             + "Price per day: " + String.format("%.2f", vehicle.getDailyPrice()) + "\n"
                             + "Estimated total: " + String.format("%.2f", estimate) + "\n\n"
-                            + "Confirm this rental?",
-                    "Confirm rental",
+                            + "Send this request to the employee?",
+                    "Send rental request",
                     JOptionPane.YES_NO_OPTION
             );
             if (choice != JOptionPane.YES_OPTION) {
                 return;
             }
 
-            Rental rental = new Rental(
+            RentalRequest request = new RentalRequest(
                     null,
                     customer.getId(),
                     vehicle.getId(),
-                    "SELF-SERVICE",
                     start,
                     end,
-                    null,
                     vehicle.getDailyPrice(),
-                    0.0,
-                    RentalStatus.ACTIVE
+                    RentalRequestStatus.PENDING,
+                    null,
+                    null
             );
 
-            Rental created = rentalService.createRental(rental);
+            RentalRequest created = requestService.createRequest(request);
 
-            loadVehicles();
+            refreshRequests();
             JOptionPane.showMessageDialog(
                     this,
-                    "Rental confirmed: " + created.getId() + "\n"
-                            + "Total cost: " + String.format("%.2f", created.getTotalCost())
+                    "Request sent: " + created.getId() + "\n"
+                            + "Estimated total: " + String.format("%.2f", estimate) + "\n"
+                            + "An employee will approve or reject it."
             );
         } catch (Exception ex) {
             showMessage(ex.getMessage());
         }
+    }
+
+    private JPanel buildRequestsCard() {
+        JPanel card = new JPanel(new BorderLayout(0, 8));
+        card.setOpaque(false);
+        card.setPreferredSize(new Dimension(0, 190));
+
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setOpaque(false);
+        header.add(heading("My requests", "Requests you sent to the employee, and where they stand."), BorderLayout.WEST);
+
+        JButton refreshButton = new JButton("Refresh");
+        refreshButton.addActionListener(e -> refreshRequests());
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        right.setOpaque(false);
+        right.add(refreshButton);
+        header.add(right, BorderLayout.EAST);
+        card.add(header, BorderLayout.NORTH);
+
+        requestsTable.setFillsViewportHeight(true);
+        requestsTable.getColumnModel().getColumn(0).setPreferredWidth(150);
+        requestsTable.getColumnModel().getColumn(1).setPreferredWidth(90);
+        requestsTable.getColumnModel().getColumn(2).setPreferredWidth(90);
+        requestsTable.getColumnModel().getColumn(3).setPreferredWidth(85);
+        requestsTable.getColumnModel().getColumn(4).setPreferredWidth(95);
+        JScrollPane scroll = new JScrollPane(requestsTable);
+        card.add(scroll, BorderLayout.CENTER);
+        return card;
+    }
+
+    private void refreshRequests() {
+        requestsModel.setRowCount(0);
+        if (customer == null) {
+            return;
+        }
+        Map<String, String> carNames = carNames();
+        try {
+            List<RentalRequest> requests = requestService.getRequestsByCustomer(customer.getId());
+            for (int i = requests.size() - 1; i >= 0; i--) {
+                RentalRequest request = requests.get(i);
+                String car = carNames.get(request.getVehicleId());
+                requestsModel.addRow(new Object[]{
+                        (car == null ? request.getVehicleId() : car),
+                        request.getStartDate(),
+                        request.getExpectedReturnDate(),
+                        String.format("%.2f", request.getDailyPrice()),
+                        request.getStatus() == null ? "" : request.getStatus().name()
+                });
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private Map<String, String> carNames() {
+        Map<String, String> names = new HashMap<>();
+        try {
+            for (Vehicle vehicle : vehicleService.getAllVehicles()) {
+                names.put(vehicle.getId(), vehicle.getBrand() + " " + vehicle.getModel());
+            }
+        } catch (Exception ignored) {
+        }
+        return names;
     }
 
     private ImageIcon imageFor(Vehicle vehicle, int width, int height) {

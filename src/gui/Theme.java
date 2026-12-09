@@ -56,9 +56,9 @@ public final class Theme {
 
     private static final Map<String, Color[]> BADGES = new HashMap<>();
     private static final Set<String> PRIMARY_BUTTONS = new HashSet<>(Arrays.asList(
-            "Login", "Add", "Create Rental", "Generate Report", "Update My Profile", "Search", "Save Changes"));
+            "Login", "Add", "Create Rental", "Generate Report", "Update My Profile", "Search", "Save Changes", "Approve"));
     private static final Set<String> DANGER_BUTTONS = new HashSet<>(Arrays.asList(
-            "Delete", "Cancel Rental"));
+            "Delete", "Cancel Rental", "Reject"));
 
     private static boolean installed = false;
     private static String family = null;
@@ -73,6 +73,9 @@ public final class Theme {
         BADGES.put("ADMIN",       new Color[]{new Color(0x6D28D9), new Color(0xEDE9FE)});
         BADGES.put("EMPLOYEE",    new Color[]{new Color(0x1D4ED8), new Color(0xDBEAFE)});
         BADGES.put("CUSTOMER",    new Color[]{new Color(0x0F766E), new Color(0xCCFBF1)});
+        BADGES.put("PENDING",     new Color[]{new Color(0xB45309), new Color(0xFEF3C7)});
+        BADGES.put("APPROVED",    new Color[]{new Color(0x15803D), new Color(0xDCFCE7)});
+        BADGES.put("REJECTED",    new Color[]{new Color(0xB91C1C), new Color(0xFEE2E2)});
     }
 
     private Theme() {
