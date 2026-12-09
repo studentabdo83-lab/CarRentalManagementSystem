@@ -4,17 +4,17 @@ V003|Hyundai|Elantra|2020|1100.0|VT001|AVAILABLE|assets/cars/hyundai-elantra.jpg
 V004|Toyota|RAV4|2022|1900.0|VT002|AVAILABLE|assets/cars/toyota-rav4.jpg
 V005|Jeep|Compass|2021|1800.0|VT002|AVAILABLE|assets/cars/jeep-compass.jpg
 V006|Kia|Picanto|2021|700.0|VT003|AVAILABLE|assets/cars/kia-picanto.jpg
-V007|Toyota|Corolla|2022|1200.0|VT001|AVAILABLE|assets/cars/toyota-corolla.jpg
-V008|Honda|Civic|2021|1300.0|VT001|AVAILABLE|assets/cars/honda-civic.jpg
-V009|Hyundai|Elantra|2020|1100.0|VT001|AVAILABLE|assets/cars/hyundai-elantra.jpg
+V007|Kia|Cerato|2021|1250.0|VT001|AVAILABLE|assets/cars/kia-cerato.jpg
+V008|Peugeot|301|2022|1050.0|VT001|AVAILABLE|assets/cars/peugeot-301.jpg
+V009|Mitsubishi|Attrage|2021|950.0|VT001|AVAILABLE|assets/cars/mitsubishi-attrage.jpg
 V010|Nissan|Sunny|2022|1000.0|VT001|AVAILABLE|assets/cars/nissan-sunny.jpg
-V011|Nissan|Sunny|2022|1000.0|VT001|AVAILABLE|assets/cars/nissan-sunny.jpg
-V012|Toyota|RAV4|2022|1900.0|VT002|AVAILABLE|assets/cars/toyota-rav4.jpg
-V013|Jeep|Compass|2021|1800.0|VT002|MAINTENANCE|assets/cars/jeep-compass.jpg
+V011|Renault|Logan|2021|900.0|VT001|AVAILABLE|assets/cars/renault-logan.jpg
+V012|Kia|Sportage|2022|2100.0|VT002|AVAILABLE|assets/cars/kia-sportage.jpg
+V013|Nissan|Qashqai|2021|1950.0|VT002|MAINTENANCE|assets/cars/nissan-qashqai.jpg
 V014|Hyundai|Tucson|2022|2000.0|VT002|AVAILABLE|assets/cars/hyundai-tucson.jpg
-V015|Hyundai|Tucson|2022|2000.0|VT002|AVAILABLE|assets/cars/hyundai-tucson.jpg
-V016|Kia|Picanto|2021|700.0|VT003|AVAILABLE|assets/cars/kia-picanto.jpg
+V015|MG|ZS|2021|1850.0|VT002|AVAILABLE|assets/cars/mg-zs.jpg
+V016|MG|3|2021|750.0|VT003|AVAILABLE|assets/cars/mg-3.jpg
 V017|Chevrolet|Spark|2022|650.0|VT003|AVAILABLE|assets/cars/chevrolet-spark.jpg
-V018|Chevrolet|Spark|2022|650.0|VT003|MAINTENANCE|assets/cars/chevrolet-spark.jpg
+V018|Hyundai|Grand i10|2021|700.0|VT003|MAINTENANCE|assets/cars/hyundai-grand-i10.jpg
 V019|Suzuki|Swift|2023|800.0|VT003|AVAILABLE|assets/cars/suzuki-swift.jpg
-V020|Suzuki|Swift|2023|800.0|VT003|AVAILABLE|assets/cars/suzuki-swift.jpg
+V020|Peugeot|208|2021|800.0|VT003|AVAILABLE|assets/cars/peugeot-208.jpg
