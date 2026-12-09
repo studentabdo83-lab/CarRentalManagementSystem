@@ -1,0 +1,3 @@
+VT001|Sedan|Four-door passenger car for everyday driving
+VT002|SUV|Larger vehicle with more room and higher seating
+VT003|Economy|Small low-cost car for city driving
