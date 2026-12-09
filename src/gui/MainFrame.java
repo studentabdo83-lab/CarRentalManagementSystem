@@ -64,7 +64,11 @@ public class MainFrame extends JFrame {
 
         mainPanel.add(Theme.page(new DashboardPanal(user)), "DASHBOARD");
         mainPanel.add(Theme.page(new UserPanal(user)), "USERS");
-        mainPanel.add(Theme.page(new VehiclePanel()), "VEHICLES");
+        if (currentUser.getRole() == Role.CUSTOMER) {
+            mainPanel.add(Theme.page(new CustomerVehiclesPanel(user)), "VEHICLES");
+        } else {
+            mainPanel.add(Theme.page(new VehiclePanel()), "VEHICLES");
+        }
         if (currentUser.getRole() == Role.ADMIN) {
             mainPanel.add(Theme.page(vehicleTypesPage()), "VEHICLE_TYPES");
         }
@@ -156,6 +160,9 @@ public class MainFrame extends JFrame {
         }
         if ( currentUser.getRole() == Role.EMPLOYEE) {
             addMenuButton(side, "Rentals", "RENTALS");
+            addMenuButton(side, "Vehicles", "VEHICLES");
+        }
+        if (currentUser.getRole() == Role.CUSTOMER) {
             addMenuButton(side, "Vehicles", "VEHICLES");
         }
 
