@@ -13,3 +13,13 @@ assets/cars/hyundai-tucson.jpg | Hyundai Tucson (2022, NX4) | https://commons.wi
 assets/cars/kia-picanto.jpg | Kia Picanto (2021) | https://commons.wikimedia.org/wiki/File:2021_KIA_Picanto_1_DPi_-_998cc_1.0_(66PS)_Petrol_-_Blue_Breeze_-_03-2024,_Front.jpg | CC BY 4.0 | Harvey Bold
 assets/cars/chevrolet-spark.jpg | Chevrolet Spark (2021) | https://commons.wikimedia.org/wiki/File:2021_Chevrolet_Spark_1LT,_front_left.jpg | CC BY-SA 4.0 | MercurySable99
 assets/cars/suzuki-swift.jpg | Suzuki Swift (2021) | https://commons.wikimedia.org/wiki/File:2021_Suzuki_Swift_GLX.jpg | CC BY-SA 4.0 | Chanokchon
+assets/cars/kia-cerato.jpg | Kia Cerato (2021, GT-Line) | https://commons.wikimedia.org/wiki/File:2021_Kia_Cerato_GT-Line_Limited_Edition_front_right.jpg | CC0 | Throwawayacc222
+assets/cars/peugeot-301.jpg | Peugeot 301 (2022) | https://commons.wikimedia.org/wiki/File:2022_Peugeot_301_Allure_(Chile)_front_view_02.jpg | CC BY-SA 2.0 | RL GNZLZ
+assets/cars/mitsubishi-attrage.jpg | Mitsubishi Attrage (2021) | https://commons.wikimedia.org/wiki/File:2021_Mitsubishi_Attrage_1.2L_GLX_Advance_Edition_bodykit_grey_front_view.jpg | CC BY-SA 4.0 | AIMHO'S REBELLION 8490s
+assets/cars/renault-logan.jpg | Renault Logan (2020) | https://commons.wikimedia.org/wiki/File:2020_Renault_Logan_Intens_(Colombia)_front_view_01.png | CC BY 3.0 | Autosdeprimera
+assets/cars/kia-sportage.jpg | Kia Sportage (2022, GT-Line) | https://commons.wikimedia.org/wiki/File:2022_KIA_Sportage_GT-Line_-_1598cc_1.6_(148PS)_Petrol_-_Orange_Fusion_-_02-2025,_Front.jpg | CC0 | Harvey Bold
+assets/cars/nissan-qashqai.jpg | Nissan Qashqai (2021) | https://commons.wikimedia.org/wiki/File:Nissan_Qashqai,_2021,_in_Nissan_Global_HQ_Gallery,_front.jpg | CC0 | Kazyakuruma
+assets/cars/mg-zs.jpg | MG ZS (2021) | https://commons.wikimedia.org/wiki/File:2021_MG_ZS_Exclusive_T-GDi_Automatic_1.0_Front.jpg | CC BY-SA 4.0 | Vauxford
+assets/cars/mg-3.jpg | MG 3 (2021) | https://commons.wikimedia.org/wiki/File:2021_MG_3_1.5_COM_white_front_view_in_Brunei.jpg | CC BY-SA 4.0 | AIMHO'S REBELLION 8490s
+assets/cars/hyundai-grand-i10.jpg | Hyundai Grand i10 (2021) | https://commons.wikimedia.org/wiki/File:2021_Hyundai_Grand_i10_1.0_Alpha_Blue_front_view_in_Brunei.jpg | CC BY-SA 4.0 | AIMHO'S REBELLION 8490s
+assets/cars/peugeot-208.jpg | Peugeot 208 (2021) | https://commons.wikimedia.org/wiki/File:2021_Peugeot_208_1.2_PureTech_100_Allure_(Front).jpg | CC0 | MoCars
