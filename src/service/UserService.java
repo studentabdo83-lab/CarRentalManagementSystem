@@ -7,6 +7,10 @@ import repository.UserRepository;
 public class UserService {
 
     private void validateUser(User user){
+        validateUser(user, true);
+    }
+
+    private void validateUser(User user, boolean checkPassword){
         if(user==null){
             throw new IllegalArgumentException("User cannot be empty");
         }
@@ -20,20 +24,22 @@ public class UserService {
             throw new IllegalArgumentException(" userName cannot be empty");
         }
         String password = user.getPassword();
-        if (password == null || password.trim().isEmpty()) {
-            throw new IllegalArgumentException("Password cannot be empty");
-        }
-        if (password.length() < 8) {
-            throw new IllegalArgumentException("Password must be at least 8 characters long");
-        }
-        if (!password.matches(".*[A-Z].*")) {
-            throw new IllegalArgumentException("Password must contain at least one uppercase letter");
-        }
-        if (!password.matches(".*[a-z].*")) {
-            throw new IllegalArgumentException("Password must contain at least one lowercase letter");
-        }
-        if (!password.matches(".*[0-9].*")) {
-            throw new IllegalArgumentException("Password must contain at least one digit");
+        if (checkPassword) {
+            if (password == null || password.trim().isEmpty()) {
+                throw new IllegalArgumentException("Password cannot be empty");
+            }
+            if (password.length() < 8) {
+                throw new IllegalArgumentException("Password must be at least 8 characters long");
+            }
+            if (!password.matches(".*[A-Z].*")) {
+                throw new IllegalArgumentException("Password must contain at least one uppercase letter");
+            }
+            if (!password.matches(".*[a-z].*")) {
+                throw new IllegalArgumentException("Password must contain at least one lowercase letter");
+            }
+            if (!password.matches(".*[0-9].*")) {
+                throw new IllegalArgumentException("Password must contain at least one digit");
+            }
         }
 
         if (user.getPhone() == null || !user.getPhone().trim().matches("\\d{11}")) {
@@ -126,7 +132,11 @@ public class UserService {
     }
 
     public void updateProfile(User user) {
-        validateUser(user);
+        updateProfile(user, true);
+    }
+
+    public void updateProfile(User user, boolean passwordChanged) {
+        validateUser(user, passwordChanged);
         List<User> users =  this.repository.findAll();
         for (User existing : users) {
             if (existing.getId().equals(user.getId())) {
