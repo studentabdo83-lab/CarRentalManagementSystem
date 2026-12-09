@@ -2,8 +2,12 @@ package service;
 
 import model.Rental;
 import model.RentalStatus;
+import model.Vehicle;
+import model.VehicleStatus;
 import repository.RentalRepository;
+import repository.VehicleRepository;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -11,12 +15,21 @@ import java.util.UUID;
 
 public class RentalService {
     private final RentalRepository rentalRepository;
+    private final VehicleRepository vehicleRepository;
 
     public RentalService(RentalRepository rentalRepository) {
+        this(rentalRepository, new VehicleRepository());
+    }
+
+    public RentalService(RentalRepository rentalRepository, VehicleRepository vehicleRepository) {
         if (rentalRepository == null) {
             throw new IllegalArgumentException("RentalRepository cannot be null");
         }
+        if (vehicleRepository == null) {
+            throw new IllegalArgumentException("VehicleRepository cannot be null");
+        }
         this.rentalRepository = rentalRepository;
+        this.vehicleRepository = vehicleRepository;
     }
 
     public List<Rental> getAllRentals() {
@@ -107,6 +120,7 @@ public class RentalService {
         rental.setStatus(RentalStatus.ACTIVE);
 
         rentalRepository.save(rental);
+        markVehicleRented(vehicleId);
         return rental;
     }
 
@@ -156,6 +170,7 @@ public class RentalService {
 
         existing.setStatus(RentalStatus.CANCELLED);
         rentalRepository.update(existing);
+        releaseVehicle(existing.getVehicleId());
         return existing;
     }
 
@@ -180,7 +195,39 @@ public class RentalService {
         existing.setStatus(RentalStatus.COMPLETED);
 
         rentalRepository.update(existing);
+        releaseVehicle(existing.getVehicleId());
         return existing;
+    }
+
+    private void markVehicleRented(String vehicleId) {
+        try {
+            Vehicle vehicle = vehicleRepository.findVehicleById(vehicleId);
+            if (vehicle == null || vehicle.getStatus() == VehicleStatus.RENTED) {
+                return;
+            }
+            vehicle.setStatus(VehicleStatus.RENTED);
+            vehicleRepository.updateVehicle(vehicle);
+        } catch (IOException ex) {
+            throw new RuntimeException("The rental was saved but the vehicle status could not be updated: " + ex.getMessage(), ex);
+        }
+    }
+
+    private void releaseVehicle(String vehicleId) {
+        try {
+            Vehicle vehicle = vehicleRepository.findVehicleById(vehicleId);
+            if (vehicle == null || vehicle.getStatus() != VehicleStatus.RENTED) {
+                return;
+            }
+            for (Rental other : rentalRepository.findAll()) {
+                if (other.getStatus() == RentalStatus.ACTIVE && vehicleId.equals(other.getVehicleId())) {
+                    return;
+                }
+            }
+            vehicle.setStatus(VehicleStatus.AVAILABLE);
+            vehicleRepository.updateVehicle(vehicle);
+        } catch (IOException ex) {
+            throw new RuntimeException("The rental was saved but the vehicle status could not be updated: " + ex.getMessage(), ex);
+        }
     }
 
     private void validateDates(LocalDate startDate, LocalDate endDate) {
