@@ -1,6 +1,0 @@
-V001|Toyota|Corolla|2022|1200.0|VT001|AVAILABLE|assets/cars/v001-toyota-corolla.png
-V002|Honda|Civic|2021|1300.0|VT001|AVAILABLE|assets/cars/v002-honda-civic.png
-V003|Hyundai|Elantra|2020|1100.0|VT001|AVAILABLE|assets/cars/v003-hyundai-elantra.png
-V004|Toyota|RAV4|2022|1900.0|VT002|AVAILABLE|assets/cars/v004-toyota-rav4.png
-V005|Jeep|Compass|2021|1800.0|VT002|AVAILABLE|assets/cars/v005-jeep-compass.png
-V006|Kia|Picanto|2021|700.0|VT003|AVAILABLE|assets/cars/v006-kia-picanto.png
