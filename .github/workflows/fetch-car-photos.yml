@@ -1,0 +1,44 @@
+name: Fetch car photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, crop and save the car photos
+        run: |
+          set -euo pipefail
+          mkdir -p assets/cars
+          UA="CarRentalManagementSystem/1.0 (student project)"
+          IMG="$(command -v magick || command -v convert)"
+          get() {
+            name="$1"
+            file="$2"
+            url="https://commons.wikimedia.org/wiki/Special:FilePath/$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$file")?width=1600"
+            curl -sSL -A "$UA" -o "/tmp/$name.src" "$url"
+            "$IMG" "/tmp/$name.src" -resize 640x360^ -gravity center -extent 640x360 -strip -quality 85 "assets/cars/$name.jpg"
+          }
+          get toyota-corolla  "2019-2022 Toyota Corolla.jpg"
+          get honda-civic     "Honda Civic (2021) sedan Sport DSC 7056.jpg"
+          get hyundai-elantra "2020 Hyundai Elantra Essential in Fiery Red, front left, 2021-04-23.jpg"
+          get nissan-sunny    "2021 Nissan Versa S, Front Left, 04-11-2021.jpg"
+          get toyota-rav4     "Toyota RAV4 Hybrid (XA50) DSC 2709.jpg"
+          get jeep-compass    "2021 Jeep Compass Limited 4WD in Billet Silver Metallic, front left.jpg"
+          get hyundai-tucson  "2022 Hyundai Tucson SEL with HTRAC All Wheel Drive.jpg"
+          get kia-picanto     "2021 KIA Picanto 1 DPi - 998cc 1.0 (66PS) Petrol - Blue Breeze - 03-2024, Front.jpg"
+          get chevrolet-spark "2021 Chevrolet Spark 1LT, front left.jpg"
+          get suzuki-swift    "2021 Suzuki Swift GLX.jpg"
+          ls -l assets/cars
+      - name: Commit the photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/cars
+          git commit -m "Add the car photos for the customer car cards"
+          git push
