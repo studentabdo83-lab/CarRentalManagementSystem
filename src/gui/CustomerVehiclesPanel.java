@@ -24,6 +24,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.Scrollable;
 import javax.swing.SwingUtilities;
+import javax.swing.border.Border;
+import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.event.DocumentEvent;
@@ -70,8 +72,8 @@ public class CustomerVehiclesPanel extends JPanel {
     private final VehicleService vehicleService = new VehicleService();
     private final RentalService rentalService = new RentalService(new RentalRepository());
 
-    private final JTextField searchBrandField = new JTextField(12);
-    private final JTextField maxPriceField = new JTextField(8);
+    private final JTextField searchBrandField = new FlatField(12);
+    private final JTextField maxPriceField = new FlatField(8);
     private final JCheckBox availableOnlyBox = new JCheckBox("Available only", true);
 
     private final JPanel cardsPanel = new CardGrid(new WrapLayout(FlowLayout.LEFT, 14, 14));
@@ -83,14 +85,15 @@ public class CustomerVehiclesPanel extends JPanel {
     private final JLabel typeValue = valueLabel();
     private final JLabel priceValue = valueLabel();
     private final JLabel statusValue = valueLabel();
-    private final JTextField startDateField = new JTextField(10);
-    private final JTextField returnDateField = new JTextField(10);
+    private final JTextField startDateField = new FlatField(10);
+    private final JTextField returnDateField = new FlatField(10);
     private final JLabel totalValue = valueLabel();
     private final JButton rentButton = new JButton("Rent");
 
     private List<Vehicle> vehicles = new ArrayList<>();
     private Map<String, String> typeNames = new HashMap<>();
     private String selectedVehicleId;
+    private JScrollPane detailsColumn;
 
     public CustomerVehiclesPanel(User customer) {
         this.customer = customer;
@@ -141,6 +144,14 @@ public class CustomerVehiclesPanel extends JPanel {
         loadVehicles();
     }
 
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        if (detailsColumn != null) {
+            detailsColumn.setBorder(null);
+        }
+    }
+
     private JPanel buildToolbar() {
         UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout(0, 12));
         card.setBorder(new EmptyBorder(18, 20, 18, 20));
@@ -153,6 +164,12 @@ public class CustomerVehiclesPanel extends JPanel {
 
         JButton searchButton = new JButton("Search");
         JButton showAllButton = new JButton("Show All");
+
+        availableOnlyBox.setOpaque(false);
+        availableOnlyBox.setFont(Theme.plain(12));
+        availableOnlyBox.setForeground(Theme.TEXT);
+        availableOnlyBox.setFocusPainted(false);
+        availableOnlyBox.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         row.add(new JLabel("Brand:"));
         row.add(searchBrandField);
@@ -174,21 +191,27 @@ public class CustomerVehiclesPanel extends JPanel {
         return card;
     }
 
+    private static final int DETAIL_IMAGE_WIDTH = 336;
+    private static final int DETAIL_IMAGE_HEIGHT = 189;
+
     private JPanel buildDetailsCard() {
-        UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout(0, 14));
-        card.setBorder(new EmptyBorder(18, 20, 18, 20));
+        UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout(0, 12));
+        card.setBorder(new EmptyBorder(16, 18, 16, 18));
         card.setPreferredSize(new Dimension(380, 0));
 
         card.add(heading("Car details", "Pick a car from the list."), BorderLayout.NORTH);
 
-        JPanel details = new JPanel();
-        details.setOpaque(false);
+        JPanel details = new Column();
         details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
 
-        detailsImage.setAlignmentX(Component.LEFT_ALIGNMENT);
-        detailsImage.setIcon(placeholder(300, 169));
-        details.add(detailsImage);
-        details.add(Box.createVerticalStrut(14));
+        JPanel picture = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        picture.setOpaque(false);
+        picture.setAlignmentX(Component.LEFT_ALIGNMENT);
+        picture.setMaximumSize(new Dimension(Integer.MAX_VALUE, DETAIL_IMAGE_HEIGHT));
+        detailsImage.setIcon(placeholder(DETAIL_IMAGE_WIDTH, DETAIL_IMAGE_HEIGHT));
+        picture.add(detailsImage);
+        details.add(picture);
+        details.add(Box.createVerticalStrut(10));
 
         details.add(detailRow("Brand", brandValue));
         details.add(detailRow("Model", modelValue));
@@ -196,6 +219,16 @@ public class CustomerVehiclesPanel extends JPanel {
         details.add(detailRow("Type", typeValue));
         details.add(detailRow("Price per day", priceValue));
         details.add(detailRow("Status", statusValue));
+        details.add(Box.createVerticalStrut(12));
+
+        JPanel dates = new JPanel(new java.awt.GridLayout(1, 2, 10, 0));
+        dates.setOpaque(false);
+        dates.setAlignmentX(Component.LEFT_ALIGNMENT);
+        dates.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
+        dates.add(dateField("Start date (YYYY-MM-DD)", startDateField));
+        dates.add(dateField("Return date (YYYY-MM-DD)", returnDateField));
+        details.add(dates);
+        details.add(Box.createVerticalGlue());
 
         JScrollPane detailsScroll = new JScrollPane(details);
         detailsScroll.setBorder(null);
@@ -203,37 +236,42 @@ public class CustomerVehiclesPanel extends JPanel {
         detailsScroll.getViewport().setOpaque(false);
         detailsScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         detailsScroll.getVerticalScrollBar().setUnitIncrement(18);
+        detailsColumn = detailsScroll;
         card.add(detailsScroll, BorderLayout.CENTER);
 
-        JPanel booking = new JPanel();
-        booking.setOpaque(false);
-        booking.setLayout(new BoxLayout(booking, BoxLayout.Y_AXIS));
+        JPanel footer = new JPanel(new BorderLayout(12, 0));
+        footer.setOpaque(false);
 
-        booking.add(fieldLabel("Start date (YYYY-MM-DD)"));
-        booking.add(Box.createVerticalStrut(4));
-        startDateField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        startDateField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        booking.add(startDateField);
-        booking.add(Box.createVerticalStrut(10));
+        JPanel total = new JPanel();
+        total.setOpaque(false);
+        total.setLayout(new BoxLayout(total, BoxLayout.Y_AXIS));
+        total.add(fieldLabel("Estimated total"));
+        total.add(Box.createVerticalStrut(2));
+        totalValue.setFont(Theme.bold(16));
+        totalValue.setAlignmentX(Component.LEFT_ALIGNMENT);
+        total.add(totalValue);
+        footer.add(total, BorderLayout.WEST);
 
-        booking.add(fieldLabel("Return date (YYYY-MM-DD)"));
-        booking.add(Box.createVerticalStrut(4));
-        returnDateField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        returnDateField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        booking.add(returnDateField);
-        booking.add(Box.createVerticalStrut(12));
-
-        booking.add(detailRow("Estimated total", totalValue));
-        booking.add(Box.createVerticalStrut(12));
-
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         actions.setOpaque(false);
         actions.add(rentButton);
-        booking.add(actions);
+        footer.add(actions, BorderLayout.EAST);
 
-        card.add(booking, BorderLayout.SOUTH);
+        card.add(footer, BorderLayout.SOUTH);
 
         return card;
+    }
+
+    private JPanel dateField(String caption, JTextField field) {
+        JPanel column = new JPanel();
+        column.setOpaque(false);
+        column.setLayout(new BoxLayout(column, BoxLayout.Y_AXIS));
+        column.add(fieldLabel(caption));
+        column.add(Box.createVerticalStrut(4));
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        column.add(field);
+        return column;
     }
 
     private JPanel heading(String title, String hint) {
@@ -270,6 +308,7 @@ public class CustomerVehiclesPanel extends JPanel {
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+        value.setBorder(new EmptyBorder(0, 0, 0, 2));
 
         JLabel captionLabel = new JLabel(caption);
         captionLabel.setFont(Theme.plain(12));
@@ -351,7 +390,7 @@ public class CustomerVehiclesPanel extends JPanel {
 
     private JPanel buildVehicleCard(Vehicle vehicle) {
         UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout(0, 10));
-        card.setBorder(new EmptyBorder(10, 10, 12, 10));
+        card.setBorder(cardBorder());
         card.setPreferredSize(new Dimension(200, 232));
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
@@ -402,9 +441,17 @@ public class CustomerVehiclesPanel extends JPanel {
         addClickListener(card, click);
 
         if (vehicle.getId().equals(selectedVehicleId)) {
-            card.setBorder(new LineBorder(Theme.PRIMARY, 2, true));
+            card.setBorder(selectedCardBorder());
         }
         return card;
+    }
+
+    private static Border cardBorder() {
+        return new EmptyBorder(10, 10, 12, 10);
+    }
+
+    private static Border selectedCardBorder() {
+        return new CompoundBorder(new LineBorder(Theme.PRIMARY, 2, true), new EmptyBorder(8, 8, 10, 8));
     }
 
     private void addClickListener(Container container, MouseAdapter click) {
@@ -419,7 +466,7 @@ public class CustomerVehiclesPanel extends JPanel {
     private void markSelection() {
         for (Component card : cardsPanel.getComponents()) {
             if (card instanceof JPanel) {
-                ((JPanel) card).setBorder(new EmptyBorder(10, 10, 12, 10));
+                ((JPanel) card).setBorder(cardBorder());
             }
             card.repaint();
         }
@@ -427,7 +474,7 @@ public class CustomerVehiclesPanel extends JPanel {
         if (index >= 0) {
             Component card = cardsPanel.getComponent(index);
             if (card instanceof JPanel) {
-                ((JPanel) card).setBorder(new LineBorder(Theme.PRIMARY, 2, true));
+                ((JPanel) card).setBorder(selectedCardBorder());
             }
             card.repaint();
         }
@@ -469,7 +516,7 @@ public class CustomerVehiclesPanel extends JPanel {
     private void showSelectedVehicle() {
         Vehicle vehicle = selectedVehicle();
         if (vehicle == null) {
-            detailsImage.setIcon(placeholder(300, 169));
+            detailsImage.setIcon(placeholder(DETAIL_IMAGE_WIDTH, DETAIL_IMAGE_HEIGHT));
             brandValue.setText("-");
             modelValue.setText("-");
             yearValue.setText("-");
@@ -481,7 +528,7 @@ public class CustomerVehiclesPanel extends JPanel {
             return;
         }
 
-        detailsImage.setIcon(imageFor(vehicle, 300, 169));
+        detailsImage.setIcon(imageFor(vehicle, DETAIL_IMAGE_WIDTH, DETAIL_IMAGE_HEIGHT));
         brandValue.setText(vehicle.getBrand());
         modelValue.setText(vehicle.getModel());
         yearValue.setText(String.valueOf(vehicle.getYear()));
@@ -851,6 +898,76 @@ public class CustomerVehiclesPanel extends JPanel {
                 "Rent a car",
                 JOptionPane.WARNING_MESSAGE
         );
+    }
+
+    /** Text field that keeps the themed rounded outline but never paints over its own text. */
+    private static final class FlatField extends JTextField {
+
+        FlatField(int columns) {
+            super(columns);
+        }
+
+        @Override
+        public void setBorder(Border border) {
+            super.setBorder(new FieldBorder());
+        }
+    }
+
+    private static final class FieldBorder extends javax.swing.border.AbstractBorder {
+
+        @Override
+        public void paintBorder(Component component, java.awt.Graphics graphics, int x, int y, int width, int height) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(component.isFocusOwner() ? Theme.PRIMARY : Theme.BORDER);
+            g.drawRoundRect(x, y, width - 1, height - 1, 10, 10);
+            g.dispose();
+        }
+
+        @Override
+        public Insets getBorderInsets(Component component) {
+            return new Insets(7, 10, 7, 10);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component component, Insets into) {
+            into.set(7, 10, 7, 10);
+            return into;
+        }
+    }
+
+    /** Column that fills the width of the details scroll pane and keeps its own height. */
+    private static final class Column extends JPanel implements Scrollable {
+
+        Column() {
+            super();
+            setOpaque(false);
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return 18;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return 120;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 
     /** Card holder that takes the width of its scroll pane, so the cards wrap. */
