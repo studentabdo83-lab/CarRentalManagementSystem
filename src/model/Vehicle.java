@@ -8,6 +8,7 @@ public class Vehicle {
     private double dailyPrice;
     private String typeId;
     private VehicleStatus status;
+    private String image;
 
     public Vehicle() {
     }
@@ -20,6 +21,11 @@ public class Vehicle {
         this.dailyPrice = dailyPrice;
         this.typeId = typeId;
         this.status = status;
+    }
+
+    public Vehicle(String id, String brand, String model, int year, double dailyPrice, String typeId, VehicleStatus status, String image) {
+        this(id, brand, model, year, dailyPrice, typeId, status);
+        this.image = image;
     }
 
     public String getId() {
@@ -76,5 +82,13 @@ public class Vehicle {
 
     public void setStatus(VehicleStatus status) {
         this.status = status;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 }
