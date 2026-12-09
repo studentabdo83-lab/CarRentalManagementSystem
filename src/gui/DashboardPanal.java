@@ -29,28 +29,17 @@ public class DashboardPanal extends JPanel {
         setLayout(new BorderLayout(0, 18));
         setOpaque(false);
 
-        String descText;
-        if (user.getRole() == Role.ADMIN) {
-            descText = "Admin dashboard (users, vehicles, types, reports)";
-        } else if (user.getRole() == Role.EMPLOYEE) {
-            descText = "Employee screen (rentals and vehicle search)";
-        } else {
-            descText = "Customer screen (browse vehicles)";
-        }
-
-        add(buildHero(user, descText), BorderLayout.NORTH);
+        add(buildHero(user), BorderLayout.NORTH);
 
         JPanel body = new JPanel();
         body.setOpaque(false);
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
         body.add(buildStats(user));
-        body.add(Box.createVerticalStrut(18));
-        body.add(buildAccess(user));
         body.add(Box.createVerticalGlue());
         add(body, BorderLayout.CENTER);
     }
 
-    private JPanel buildHero(User user, String descText) {
+    private JPanel buildHero(User user) {
         UiKit.CardPanel hero = new UiKit.CardPanel(new BorderLayout(20, 0));
         hero.setBorder(new EmptyBorder(22, 26, 22, 26));
 
@@ -63,21 +52,7 @@ public class DashboardPanal extends JPanel {
         welcome.setForeground(Theme.TEXT);
         welcome.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel desc = new JLabel(descText);
-        desc.setFont(Theme.plain(13));
-        desc.setForeground(Theme.MUTED);
-        desc.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel hint = new JLabel("Signed in as " + user.getUsername() + " - use the menu on the left to move around.");
-        hint.setFont(Theme.plain(12));
-        hint.setForeground(Theme.MUTED);
-        hint.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         text.add(welcome);
-        text.add(Box.createVerticalStrut(6));
-        text.add(desc);
-        text.add(Box.createVerticalStrut(10));
-        text.add(hint);
         hero.add(text, BorderLayout.CENTER);
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
@@ -147,60 +122,6 @@ public class DashboardPanal extends JPanel {
         row.add(new UiKit.StatCard("car", Theme.PRIMARY, String.valueOf(vehicles), "Vehicles in fleet"));
         row.add(new UiKit.StatCard("calendar", Theme.WARNING, String.valueOf(active), "Active rentals"));
         row.add(new UiKit.StatCard("chart", Theme.SUCCESS, String.format("%,.0f", revenue), "Total revenue"));
-        return row;
-    }
-
-    private JPanel buildAccess(User user) {
-        UiKit.CardPanel card = new UiKit.CardPanel(new BorderLayout());
-        card.setBorder(new EmptyBorder(20, 24, 20, 24));
-
-        JLabel title = new JLabel("Your access");
-        title.setFont(Theme.bold(15));
-        title.setForeground(Theme.TEXT);
-        card.add(title, BorderLayout.NORTH);
-
-        JPanel rows = new JPanel();
-        rows.setOpaque(false);
-        rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
-        rows.setBorder(new EmptyBorder(14, 0, 0, 0));
-
-        if (user.getRole() == Role.ADMIN) {
-            rows.add(accessRow("users", "Users", "Add, update and remove accounts; search the directory"));
-            rows.add(accessRow("car", "Vehicles", "Manage the fleet, prices, status and vehicle types"));
-            rows.add(accessRow("calendar", "Rentals", "Create rentals, return vehicles and cancel bookings"));
-            rows.add(accessRow("chart", "Reports", "Rentals by date, customer or vehicle, plus revenue"));
-        } else if (user.getRole() == Role.EMPLOYEE) {
-            rows.add(accessRow("car", "Vehicles", "Search the fleet by brand, type or price"));
-            rows.add(accessRow("calendar", "Rentals", "Create rentals, return vehicles and cancel bookings"));
-            rows.add(accessRow("user", "Profile", "Your account details"));
-        } else {
-            rows.add(accessRow("car", "Vehicles", "Browse the cars that are available right now"));
-            rows.add(accessRow("user", "Profile", "Your account details"));
-        }
-
-        card.add(rows, BorderLayout.CENTER);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
-        return card;
-    }
-
-    private JPanel accessRow(String icon, String title, String description) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 6));
-        row.setOpaque(false);
-        row.setAlignmentX(Component.LEFT_ALIGNMENT);
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-
-        JLabel iconLabel = new JLabel(UiKit.icon(icon, Theme.PRIMARY, 18));
-        row.add(iconLabel);
-
-        JLabel name = new JLabel(title);
-        name.setFont(Theme.bold(13));
-        name.setForeground(Theme.TEXT);
-        row.add(name);
-
-        JLabel desc = new JLabel(description);
-        desc.setFont(Theme.plain(12));
-        desc.setForeground(Theme.MUTED);
-        row.add(desc);
         return row;
     }
 
