@@ -13,28 +13,41 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download, crop and save the car photos
         run: |
-          set -euo pipefail
-          mkdir -p assets/cars
-          UA="CarRentalManagementSystem/1.0 (student project)"
-          IMG="$(command -v magick || command -v convert)"
-          get() {
-            name="$1"
-            file="$2"
-            url="https://commons.wikimedia.org/wiki/Special:FilePath/$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$file")?width=1600"
-            curl -sSL -A "$UA" -o "/tmp/$name.src" "$url"
-            "$IMG" "/tmp/$name.src" -resize 640x360^ -gravity center -extent 640x360 -strip -quality 85 "assets/cars/$name.jpg"
-          }
-          get toyota-corolla  "2019-2022 Toyota Corolla.jpg"
-          get honda-civic     "Honda Civic (2021) sedan Sport DSC 7056.jpg"
-          get hyundai-elantra "2020 Hyundai Elantra Essential in Fiery Red, front left, 2021-04-23.jpg"
-          get nissan-sunny    "2021 Nissan Versa S, Front Left, 04-11-2021.jpg"
-          get toyota-rav4     "Toyota RAV4 Hybrid (XA50) DSC 2709.jpg"
-          get jeep-compass    "2021 Jeep Compass Limited 4WD in Billet Silver Metallic, front left.jpg"
-          get hyundai-tucson  "2022 Hyundai Tucson SEL with HTRAC All Wheel Drive.jpg"
-          get kia-picanto     "2021 KIA Picanto 1 DPi - 998cc 1.0 (66PS) Petrol - Blue Breeze - 03-2024, Front.jpg"
-          get chevrolet-spark "2021 Chevrolet Spark 1LT, front left.jpg"
-          get suzuki-swift    "2021 Suzuki Swift GLX.jpg"
-          ls -l assets/cars
+          python3 - <<'PY'
+          import io, os, urllib.parse, urllib.request
+          from PIL import Image
+
+          os.makedirs("assets/cars", exist_ok=True)
+          ua = {"User-Agent": "CarRentalManagementSystem/1.0 (student project)"}
+          cars = [
+              ("toyota-corolla", "2019-2022 Toyota Corolla.jpg"),
+              ("honda-civic", "Honda Civic (2021) sedan Sport DSC 7056.jpg"),
+              ("hyundai-elantra", "2020 Hyundai Elantra Essential in Fiery Red, front left, 2021-04-23.jpg"),
+              ("nissan-sunny", "2021 Nissan Versa S, Front Left, 04-11-2021.jpg"),
+              ("toyota-rav4", "Toyota RAV4 Hybrid (XA50) DSC 2709.jpg"),
+              ("jeep-compass", "2021 Jeep Compass Limited 4WD in Billet Silver Metallic, front left.jpg"),
+              ("hyundai-tucson", "2022 Hyundai Tucson SEL with HTRAC All Wheel Drive.jpg"),
+              ("kia-picanto", "2021 KIA Picanto 1 DPi - 998cc 1.0 (66PS) Petrol - Blue Breeze - 03-2024, Front.jpg"),
+              ("chevrolet-spark", "2021 Chevrolet Spark 1LT, front left.jpg"),
+              ("suzuki-swift", "2021 Suzuki Swift GLX.jpg"),
+          ]
+          tw, th = 640, 360
+          for name, source in cars:
+              url = ("https://commons.wikimedia.org/wiki/Special:FilePath/"
+                     + urllib.parse.quote(source) + "?width=1600")
+              data = urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=90).read()
+              im = Image.open(io.BytesIO(data)).convert("RGB")
+              w, h = im.size
+              if w / h > tw / th:
+                  cw, ch = int(h * tw / th), h
+              else:
+                  cw, ch = w, int(w * th / tw)
+              x, y = (w - cw) // 2, (h - ch) // 2
+              out = "assets/cars/%s.jpg" % name
+              im.crop((x, y, x + cw, y + ch)).resize((tw, th), Image.LANCZOS).save(
+                  out, quality=85, optimize=True, progressive=True)
+              print(name, os.path.getsize(out))
+          PY
       - name: Commit the photos
         run: |
           git config user.name "github-actions[bot]"
