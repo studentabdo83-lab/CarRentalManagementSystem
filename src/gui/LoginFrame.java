@@ -3,13 +3,18 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
+import java.awt.LinearGradientPaint;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -19,6 +24,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import model.User;
 import service.AuthService;
@@ -29,9 +35,14 @@ public class LoginFrame extends JFrame {
         Theme.install();
     }
 
+    private static final String HERO_IMAGE = "/resources/login-hero.jpg";
+    private static BufferedImage heroImage;
+    private static boolean heroLoaded;
+
     private final JTextField usernameField = new JTextField(15);
     private final JPasswordField passwordField = new JPasswordField(15);
     private final JButton loginButton = new JButton("Login");
+    private final JButton createAccountButton = new JButton("Create account");
 
     public LoginFrame() {
         Theme.install();
@@ -59,13 +70,18 @@ public class LoginFrame extends JFrame {
             protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setPaint(new GradientPaint(0, 0, Theme.PRIMARY, getWidth(), getHeight(),
-                        new Color(0x1E1B4B)));
-                g.fillRect(0, 0, getWidth(), getHeight());
-                g.setColor(new Color(255, 255, 255, 26));
-                g.fillOval(-90, getHeight() - 190, 300, 300);
-                g.setColor(new Color(255, 255, 255, 18));
-                g.fillOval(getWidth() - 130, -80, 240, 240);
+                BufferedImage hero = heroImage();
+                if (hero == null) {
+                    g.setPaint(new GradientPaint(0, 0, Theme.PRIMARY, getWidth(), getHeight(),
+                            new Color(0x1E1B4B)));
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    g.setColor(new Color(255, 255, 255, 26));
+                    g.fillOval(-90, getHeight() - 190, 300, 300);
+                    g.setColor(new Color(255, 255, 255, 18));
+                    g.fillOval(getWidth() - 130, -80, 240, 240);
+                } else {
+                    paintHero(g, hero, getWidth(), getHeight());
+                }
                 g.dispose();
             }
         };
@@ -130,7 +146,7 @@ public class LoginFrame extends JFrame {
         JPanel form = new JPanel();
         form.setBackground(Theme.CARD);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.setPreferredSize(new Dimension(340, 340));
+        form.setPreferredSize(new Dimension(340, 400));
 
         JLabel heading = new JLabel("Welcome back");
         heading.setFont(Theme.bold(26));
@@ -174,8 +190,73 @@ public class LoginFrame extends JFrame {
         form.add(loginButton);
 
         loginButton.addActionListener(e -> doLogin());
+
+        form.add(Box.createVerticalStrut(16));
+        createAccountButton.setFont(Theme.plain(13));
+        createAccountButton.setForeground(Theme.PRIMARY);
+        createAccountButton.setContentAreaFilled(false);
+        createAccountButton.setBorderPainted(false);
+        createAccountButton.setFocusPainted(false);
+        createAccountButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        createAccountButton.setHorizontalAlignment(SwingConstants.CENTER);
+        createAccountButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        createAccountButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        createAccountButton.addActionListener(e -> openRegister());
+        form.add(createAccountButton);
+
         wrapper.add(form);
         return wrapper;
+    }
+
+    private static BufferedImage heroImage() {
+        if (!heroLoaded) {
+            heroLoaded = true;
+            try (InputStream in = LoginFrame.class.getResourceAsStream(HERO_IMAGE)) {
+                if (in != null) {
+                    heroImage = ImageIO.read(in);
+                }
+            } catch (Exception ignored) {
+                heroImage = null;
+            }
+        }
+        return heroImage;
+    }
+
+    private static void paintHero(Graphics2D g, BufferedImage hero, int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        double scale = Math.max(width / (double) hero.getWidth(), height / (double) hero.getHeight());
+        int drawnWidth = (int) Math.ceil(hero.getWidth() * scale);
+        int drawnHeight = (int) Math.ceil(hero.getHeight() * scale);
+        int x = (width - drawnWidth) / 2;
+        int y = (height - drawnHeight) / 2;
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.drawImage(hero, x, y, drawnWidth, drawnHeight, null);
+        g.setPaint(new GradientPaint(0, 0, new Color(15, 23, 42, 200), 0, height,
+                new Color(15, 23, 42, 70)));
+        g.fillRect(0, 0, width, height);
+        g.setPaint(new LinearGradientPaint(0, 0, width, 0,
+                new float[]{0f, 0.75f, 1f},
+                new Color[]{new Color(15, 23, 42, 95), new Color(15, 23, 42, 0), new Color(15, 23, 42, 0)}));
+        g.fillRect(0, 0, width, height);
+        int bandTop = Math.max(0, height - 150);
+        g.setPaint(new LinearGradientPaint(0, bandTop, 0, height,
+                new float[]{0f, 1f},
+                new Color[]{new Color(15, 23, 42, 0), new Color(15, 23, 42, 175)}));
+        g.fillRect(0, bandTop, width, height - bandTop);
+    }
+
+    private void openRegister() {
+        RegisterDialog dialog = new RegisterDialog(this);
+        dialog.setVisible(true);
+        String created = dialog.getCreatedUsername();
+        if (created != null) {
+            usernameField.setText(created);
+            passwordField.setText("");
+            passwordField.requestFocusInWindow();
+        }
     }
 
     private JLabel fieldLabel(String text) {
