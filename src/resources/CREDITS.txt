@@ -1,0 +1,8 @@
+Login screen background photo.
+File: src/resources/login-hero.jpg (loaded from the classpath at runtime).
+
+file | subject | source page | licence | photographer
+src/resources/login-hero.jpg | Hyundai Elantra N, left side view under studio lights (photo dated Jan 18, 2024) | https://www.pexels.com/photo/the-left-side-view-of-the-hyundai-elantra-n-underneath-studio-lights-19900888/ | Pexels License - free to use, no attribution required (https://www.pexels.com/license/) | Hyundai Motor Group
+
+The picture was only resized and re-compressed for the project; nothing else was changed.
+If the image is missing, the login screen falls back to the original gradient panel.
