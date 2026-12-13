@@ -1,0 +1,25 @@
+name: add-hero
+on:
+  push:
+    paths:
+      - '.github/workflows/add-hero.yml'
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the photo
+        run: |
+          mkdir -p src/resources
+          curl -sSL -o src/resources/login-hero.jpg "https://images.pexels.com/photos/19900888/pexels-photo-19900888/free-photo-of-the-left-side-view-of-the-hyundai-elantra-n-underneath-studio-lights.jpeg?auto=compress&cs=tinysrgb&w=1000"
+          ls -l src/resources/login-hero.jpg
+          file src/resources/login-hero.jpg
+      - name: Commit it
+        run: |
+          git config user.name "studentabdo83-lab"
+          git config user.email "studentabdo83@gmail.com"
+          git add src/resources/login-hero.jpg
+          git commit -m "Add the login screen background photo"
+          git push
