@@ -219,6 +219,51 @@ public final class UiKit {
         }
     }
 
+    /** Square icon-only button used in the header bar. */
+    public static class IconButton extends JButton {
+        private final String iconName;
+        private final int iconSize;
+        private boolean hover;
+
+        public IconButton(String iconName, int iconSize) {
+            this.iconName = iconName;
+            this.iconSize = iconSize;
+            setOpaque(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(iconSize + 18, iconSize + 18));
+            setMaximumSize(new Dimension(iconSize + 18, iconSize + 18));
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hover = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hover = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            if (hover) {
+                g.setColor(Theme.BG);
+                g.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+            }
+            g.dispose();
+            icon(iconName, Theme.TEXT, iconSize).paintIcon(this, graphics,
+                    (getWidth() - iconSize) / 2, (getHeight() - iconSize) / 2);
+        }
+    }
+
     /** Round avatar with initials. */
     public static class Avatar extends JComponent {
         private final String initials;
@@ -456,6 +501,11 @@ public final class UiKit {
                     arrowHead.lineTo(19, 12);
                     arrowHead.lineTo(13.5f, 17.5f);
                     g.draw(arrowHead);
+                    break;
+                case "menu":
+                    g.draw(new java.awt.geom.Line2D.Float(4, 7, 20, 7));
+                    g.draw(new java.awt.geom.Line2D.Float(4, 12, 20, 12));
+                    g.draw(new java.awt.geom.Line2D.Float(4, 17, 20, 17));
                     break;
                 default:
                     g.drawOval(4, 4, 16, 16);
