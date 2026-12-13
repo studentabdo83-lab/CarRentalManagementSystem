@@ -36,6 +36,9 @@ public class MainFrame extends JFrame {
     private JLabel headerRole;
     private JLabel sideName;
     private JLabel sideRole;
+    private JPanel sideMenu;
+    private JButton sidebarToggle;
+    private boolean sidebarVisible = true;
 
     public MainFrame(User user) {
         this.currentUser = user;
@@ -57,7 +60,8 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         getContentPane().setBackground(Theme.BG);
 
-        add(createSideMenu(), BorderLayout.WEST);
+        sideMenu = createSideMenu();
+        add(sideMenu, BorderLayout.WEST);
 
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
@@ -116,7 +120,13 @@ public class MainFrame extends JFrame {
         titles.add(pageTitle);
         titles.add(Box.createVerticalStrut(3));
         titles.add(pageSubtitle);
-        header.add(titles, BorderLayout.WEST);
+
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        left.setOpaque(false);
+        left.add(createSidebarToggle());
+        left.add(Box.createHorizontalStrut(14));
+        left.add(titles);
+        header.add(left, BorderLayout.WEST);
 
         JPanel account = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         account.setOpaque(false);
@@ -138,6 +148,24 @@ public class MainFrame extends JFrame {
         header.add(account, BorderLayout.EAST);
 
         return header;
+    }
+
+    private JButton createSidebarToggle() {
+        sidebarToggle = new UiKit.IconButton("menu", 20);
+        sidebarToggle.setToolTipText("Hide sidebar");
+        sidebarToggle.getAccessibleContext().setAccessibleName("Toggle sidebar");
+        sidebarToggle.addActionListener(e -> toggleSidebar());
+        return sidebarToggle;
+    }
+
+    private void toggleSidebar() {
+        sidebarVisible = !sidebarVisible;
+        sideMenu.setVisible(sidebarVisible);
+        if (sidebarToggle != null) {
+            sidebarToggle.setToolTipText(sidebarVisible ? "Hide sidebar" : "Show sidebar");
+        }
+        revalidate();
+        repaint();
     }
 
     private JPanel createSideMenu() {
