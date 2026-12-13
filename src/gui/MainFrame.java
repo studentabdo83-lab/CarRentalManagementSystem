@@ -66,7 +66,7 @@ public class MainFrame extends JFrame {
         RentalRepository rentalRepo = new RentalRepository();
         RentalService rentalService = new RentalService(rentalRepo);
 
-        mainPanel.add(Theme.page(new DashboardPanal(user)), "DASHBOARD");
+        mainPanel.add(Theme.page(new DashboardPanal(user, this::navigate)), "DASHBOARD");
         mainPanel.add(Theme.page(new UserPanal(user)), "USERS");
         if (currentUser.getRole() == Role.CUSTOMER) {
             mainPanel.add(Theme.page(new CustomerVehiclesPanel(user)), "VEHICLES");
@@ -303,10 +303,7 @@ public class MainFrame extends JFrame {
     private void addMenuButton(JPanel side, String text, String page) {
         UiKit.SidebarButton btn = new UiKit.SidebarButton(text, iconFor(page));
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btn.addActionListener(e -> {
-            cardLayout.show(mainPanel, page);
-            setActivePage(page);
-        });
+        btn.addActionListener(e -> navigate(page));
         menuButtons.put(page, btn);
         side.add(btn);
         side.add(Box.createVerticalStrut(6));
@@ -345,6 +342,11 @@ public class MainFrame extends JFrame {
         if (sideRole != null) {
             sideRole.setText(currentUser.getRole().toString());
         }
+    }
+
+    private void navigate(String page) {
+        cardLayout.show(mainPanel, page);
+        setActivePage(page);
     }
 
     private void setActivePage(String page) {
