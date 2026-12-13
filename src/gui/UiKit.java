@@ -10,6 +10,7 @@ import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -17,6 +18,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.LayoutManager;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 
@@ -80,37 +83,139 @@ public final class UiKit {
         }
     }
 
-    /** KPI card: tinted icon, big number, caption. */
+    /** KPI card: tinted icon, big number, caption, and an optional click action. */
     public static class StatCard extends CardPanel {
-        public StatCard(String iconName, Color tint, String value, String caption) {
-            super(new BorderLayout(16, 0));
-            setBorder(new EmptyBorder(18, 20, 18, 20));
+        private final Color tint;
+        private final boolean clickable;
+        private boolean hover;
+        private Runnable action;
 
+        public StatCard(String iconName, Color tint, String value, String caption) {
+            this(iconName, tint, value, caption, null);
+        }
+
+        public StatCard(String iconName, Color tint, String value, String caption, String hint) {
+            super(new BorderLayout(22, 0), 18);
+            this.tint = tint;
+            this.clickable = hint != null;
+            setBorder(new EmptyBorder(22, 26, 22, 26));
+
+            JPanel badgeHolder = new JPanel(new java.awt.GridBagLayout());
+            badgeHolder.setOpaque(false);
+            badgeHolder.add(badge(iconName));
+            add(badgeHolder, BorderLayout.WEST);
+
+            JPanel text = new JPanel();
+            text.setOpaque(false);
+            text.setLayout(new javax.swing.BoxLayout(text, javax.swing.BoxLayout.Y_AXIS));
+
+            JLabel valueLabel = new JLabel(value);
+            valueLabel.setFont(Theme.bold(40));
+            valueLabel.setForeground(Theme.TEXT);
+            valueLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            JLabel captionLabel = new JLabel(caption);
+            captionLabel.setFont(Theme.plain(13));
+            captionLabel.setForeground(Theme.MUTED);
+            captionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            text.add(javax.swing.Box.createVerticalGlue());
+            text.add(valueLabel);
+            text.add(javax.swing.Box.createVerticalStrut(4));
+            text.add(captionLabel);
+            if (clickable) {
+                JLabel hintLabel = new JLabel(hint);
+                hintLabel.setFont(Theme.bold(11));
+                hintLabel.setForeground(tint);
+                hintLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+                text.add(javax.swing.Box.createVerticalStrut(12));
+                text.add(hintLabel);
+            }
+            text.add(javax.swing.Box.createVerticalGlue());
+            add(text, BorderLayout.CENTER);
+
+            if (clickable) {
+                JLabel arrow = new JLabel(icon("arrow", tint, 24));
+                arrow.setVerticalAlignment(JLabel.CENTER);
+                add(arrow, BorderLayout.EAST);
+                listen(this);
+            }
+        }
+
+        public void setAction(Runnable action) {
+            this.action = action;
+        }
+
+        public boolean isClickable() {
+            return clickable;
+        }
+
+        private JComponent badge(String iconName) {
             JComponent badge = new JComponent() {
                 @Override
                 protected void paintComponent(Graphics graphics) {
                     Graphics2D g = (Graphics2D) graphics.create();
                     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g.setColor(new Color(tint.getRed(), tint.getGreen(), tint.getBlue(), 30));
-                    g.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
+                    g.setColor(new Color(tint.getRed(), tint.getGreen(), tint.getBlue(), 28));
+                    g.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
                     g.dispose();
-                    icon(iconName, tint, 22).paintIcon(this, graphics, (getWidth() - 22) / 2, (getHeight() - 22) / 2);
+                    icon(iconName, tint, 30).paintIcon(this, graphics, (getWidth() - 30) / 2, (getHeight() - 30) / 2);
                 }
             };
-            badge.setPreferredSize(new Dimension(46, 46));
-            add(badge, BorderLayout.WEST);
+            badge.setPreferredSize(new Dimension(64, 64));
+            badge.setMinimumSize(new Dimension(64, 64));
+            badge.setMaximumSize(new Dimension(64, 64));
+            return badge;
+        }
 
-            JPanel text = new JPanel(new BorderLayout());
-            text.setOpaque(false);
-            JLabel valueLabel = new JLabel(value);
-            valueLabel.setFont(Theme.bold(26));
-            valueLabel.setForeground(Theme.TEXT);
-            JLabel captionLabel = new JLabel(caption);
-            captionLabel.setFont(Theme.plain(12));
-            captionLabel.setForeground(Theme.MUTED);
-            text.add(valueLabel, BorderLayout.NORTH);
-            text.add(captionLabel, BorderLayout.SOUTH);
-            add(text, BorderLayout.CENTER);
+        private void listen(Component component) {
+            component.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            component.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    setHover(true);
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    setHover(getMousePosition(true) != null);
+                }
+
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    if (action != null) {
+                        action.run();
+                    }
+                }
+            });
+            if (component instanceof Container) {
+                for (Component child : ((Container) component).getComponents()) {
+                    listen(child);
+                }
+            }
+        }
+
+        private void setHover(boolean value) {
+            if (hover != value) {
+                hover = value;
+                repaint();
+            }
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            if (!hover) {
+                return;
+            }
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(new Color(tint.getRed(), tint.getGreen(), tint.getBlue(), 16));
+            g.fill(new RoundRectangle2D.Float(1f, 1f, getWidth() - 2f, getHeight() - 2f, 18, 18));
+            g.setColor(tint);
+            g.setStroke(new BasicStroke(2f));
+            g.draw(new RoundRectangle2D.Float(1f, 1f, getWidth() - 2f, getHeight() - 2f, 18, 18));
+            g.dispose();
         }
     }
 
@@ -343,6 +448,14 @@ public final class UiKit {
                     g.draw(new java.awt.geom.Ellipse2D.Float(3.5f, 3.5f, 9, 9));
                     g.draw(new java.awt.geom.Line2D.Float(11.5f, 11.5f, 21, 21));
                     g.draw(new java.awt.geom.Line2D.Float(17.5f, 17.5f, 20, 15));
+                    break;
+                case "arrow":
+                    g.draw(new java.awt.geom.Line2D.Float(4, 12, 19, 12));
+                    Path2D arrowHead = new Path2D.Float();
+                    arrowHead.moveTo(13.5f, 6.5f);
+                    arrowHead.lineTo(19, 12);
+                    arrowHead.lineTo(13.5f, 17.5f);
+                    g.draw(arrowHead);
                     break;
                 default:
                     g.drawOval(4, 4, 16, 16);
