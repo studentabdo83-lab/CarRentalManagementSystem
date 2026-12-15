@@ -29,6 +29,11 @@ public class ReportPanel extends JPanel {
     private JLabel idLabel;
     private JLabel statusLabel;
 
+    private JPanel startDateCell;
+    private JPanel endDateCell;
+    private JPanel idCell;
+    private JPanel statusCell;
+
     private JButton generateButton;
     private JButton clearButton;
 
@@ -41,55 +46,38 @@ public class ReportPanel extends JPanel {
 
         setLayout(new BorderLayout(10, 10));
 
-        JPanel selectionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
         reportTypeCombo = new JComboBox<>(new String[]{"Rentals by Date", "Rentals by Customer", "Rentals by Vehicle", "Vehicles by Status", "Revenue Report"});
 
-        selectionPanel.add(new JLabel("Report Type:"));
-        selectionPanel.add(reportTypeCombo);
-
-        JPanel filtersPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-        startDateLabel = new JLabel("Start Date:");
+        startDateLabel = new JLabel("Start Date");
         startDateField = new JTextField(10);
 
-        endDateLabel = new JLabel("End Date:");
+        endDateLabel = new JLabel("End Date");
         endDateField = new JTextField(10);
 
-        idLabel = new JLabel("ID:");
+        idLabel = new JLabel("ID");
         idField = new JTextField(12);
 
-        statusLabel = new JLabel("Vehicle Status:");
+        statusLabel = new JLabel("Vehicle Status");
         statusCombo = new JComboBox<>(VehicleStatus.values());
-
-        filtersPanel.add(startDateLabel);
-        filtersPanel.add(startDateField);
-
-        filtersPanel.add(endDateLabel);
-        filtersPanel.add(endDateField);
-
-        filtersPanel.add(idLabel);
-        filtersPanel.add(idField);
-
-        filtersPanel.add(statusLabel);
-        filtersPanel.add(statusCombo);
 
         generateButton = new JButton("Generate Report");
         clearButton = new JButton("Clear");
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JPanel filtersPanel = FormGrid.row();
+        startDateCell = FormGrid.cell(startDateLabel, startDateField, 290);
+        endDateCell = FormGrid.cell(endDateLabel, endDateField, 290);
+        idCell = FormGrid.cell(idLabel, idField, 290);
+        statusCell = FormGrid.cell(statusLabel, statusCombo, 290);
 
-        buttonPanel.add(generateButton);
-        buttonPanel.add(clearButton);
+        filtersPanel.add(FormGrid.cell("Report Type", reportTypeCombo, 290));
+        filtersPanel.add(startDateCell);
+        filtersPanel.add(endDateCell);
+        filtersPanel.add(idCell);
+        filtersPanel.add(statusCell);
 
-
-        JPanel topPanel = new JPanel();
-
-        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
-
-        topPanel.add(selectionPanel);
-        topPanel.add(filtersPanel);
-        topPanel.add(buttonPanel);
+        JPanel topPanel = new JPanel(new BorderLayout(0, 14));
+        topPanel.add(filtersPanel, BorderLayout.CENTER);
+        topPanel.add(FormGrid.buttonRow(generateButton, clearButton), BorderLayout.SOUTH);
 
         add(topPanel, BorderLayout.NORTH);
 
@@ -127,17 +115,12 @@ public class ReportPanel extends JPanel {
 
         boolean showStatus = selectedReport.equals("Vehicles by Status");
 
-        startDateLabel.setVisible(showDates);
-        startDateField.setVisible(showDates);
+        startDateCell.setVisible(showDates);
+        endDateCell.setVisible(showDates);
 
-        endDateLabel.setVisible(showDates);
-        endDateField.setVisible(showDates);
+        idCell.setVisible(showId);
 
-        idLabel.setVisible(showId);
-        idField.setVisible(showId);
-
-        statusLabel.setVisible(showStatus);
-        statusCombo.setVisible(showStatus);
+        statusCell.setVisible(showStatus);
 
         revalidate();
         repaint();
