@@ -28,7 +28,6 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -134,34 +133,25 @@ public class RentalPanel extends JPanel {
     }
 
     private JPanel buildFormPanel() {
-        JPanel formPanel = new JPanel(new GridLayout(4, 4, 8, 8));
+        JPanel formPanel = FormGrid.panel(4);
         formPanel.setBorder(BorderFactory.createTitledBorder("Rental Details"));
 
-        formPanel.add(new JLabel("Customer ID:"));
-        formPanel.add(customerIdField);
-
-        formPanel.add(new JLabel("Vehicle ID:"));
-        formPanel.add(vehicleIdField);
-
-        formPanel.add(new JLabel("Employee ID:"));
-        formPanel.add(employeeIdField);
-
-        formPanel.add(new JLabel("Daily Price:"));
-        formPanel.add(dailyPriceField);
-
-        formPanel.add(new JLabel("Start Date (YYYY-MM-DD):"));
-        formPanel.add(startDateField);
-
-        formPanel.add(new JLabel("Expected Return (YYYY-MM-DD):"));
-        formPanel.add(expectedReturnField);
-
-        formPanel.add(new JLabel("Estimated Total Cost:"));
-        formPanel.add(totalCostValueLabel);
-
-        formPanel.add(new JLabel(""));
-        formPanel.add(new JLabel(""));
+        FormGrid.add(formPanel, "Customer ID", customerIdField);
+        FormGrid.add(formPanel, "Vehicle ID", vehicleIdField);
+        FormGrid.add(formPanel, "Employee ID", employeeIdField);
+        FormGrid.add(formPanel, "Daily Price", dailyPriceField);
+        FormGrid.add(formPanel, "Start Date (YYYY-MM-DD)", startDateField);
+        FormGrid.add(formPanel, "Expected Return (YYYY-MM-DD)", expectedReturnField);
+        FormGrid.add(formPanel, "Estimated Total Cost", totalCostValue());
 
         return formPanel;
+    }
+
+    private JPanel totalCostValue() {
+        JPanel value = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 7));
+        value.setOpaque(false);
+        value.add(totalCostValueLabel);
+        return value;
     }
 
     private JPanel buildActionsPanel() {
