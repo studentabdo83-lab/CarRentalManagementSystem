@@ -30,8 +30,6 @@ public class VehiclePanel extends JPanel {
     public VehiclePanel() {
         setLayout(new BorderLayout(10, 10));
 
-        JPanel inputPanel = new JPanel(new GridLayout(4, 4, 5, 5));
-
         idField = new JTextField();
         brandField = new JTextField();
         modelField = new JTextField();
@@ -41,36 +39,25 @@ public class VehiclePanel extends JPanel {
 
         statusBox = new JComboBox<>(VehicleStatus.values());
 
-        inputPanel.add(new JLabel("Vehicle ID:"));
-        inputPanel.add(idField);
-
-        inputPanel.add(new JLabel("Brand:"));
-        inputPanel.add(brandField);
-
-        inputPanel.add(new JLabel("Model:"));
-        inputPanel.add(modelField);
-
-        inputPanel.add(new JLabel("Year:"));
-        inputPanel.add(yearField);
-
-        inputPanel.add(new JLabel("Daily Price:"));
-        inputPanel.add(priceField);
-
-        inputPanel.add(new JLabel("Type ID:"));
-        inputPanel.add(typeIdField);
-
-        inputPanel.add(new JLabel("Status:"));
-        inputPanel.add(statusBox);
-
         JButton addButton = new JButton("Add");
         JButton updateButton = new JButton("Update");
         JButton deleteButton = new JButton("Delete");
         JButton statusButton = new JButton("Change Status");
 
-        inputPanel.add(addButton);
-        inputPanel.add(updateButton);
-        inputPanel.add(deleteButton);
-        inputPanel.add(statusButton);
+        JPanel fieldsPanel = FormGrid.panel(4);
+        FormGrid.add(fieldsPanel, "Vehicle ID", idField);
+        FormGrid.add(fieldsPanel, "Brand", brandField);
+        FormGrid.add(fieldsPanel, "Model", modelField);
+        FormGrid.add(fieldsPanel, "Year", yearField);
+        FormGrid.add(fieldsPanel, "Daily Price", priceField);
+        FormGrid.add(fieldsPanel, "Type ID", typeIdField);
+        FormGrid.add(fieldsPanel, "Status", statusBox);
+
+        JPanel inputPanel = new JPanel(new BorderLayout(0, 14));
+        inputPanel.setOpaque(false);
+        inputPanel.add(fieldsPanel, BorderLayout.CENTER);
+        inputPanel.add(FormGrid.buttonRow(addButton, updateButton, deleteButton, statusButton),
+                BorderLayout.SOUTH);
 
         add(inputPanel, BorderLayout.NORTH);
 
