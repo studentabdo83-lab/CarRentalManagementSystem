@@ -40,7 +40,7 @@ public class UserPanal extends JPanel {
         searchPanel.add(btnSearch);
         searchPanel.add(btnShowAll);
 
-        JPanel formPanel = new JPanel(new GridLayout(4, 4, 15, 8));
+        JPanel formPanel = FormGrid.panel(4);
         txtId = new JTextField();
         txtName = new JTextField();
         txtUsername = new JTextField();
@@ -49,28 +49,23 @@ public class UserPanal extends JPanel {
         txtEmail = new JTextField();
         cmbRole = new JComboBox<>(Role.values());
 
-        formPanel.add(new JLabel("ID:")); formPanel.add(txtId);
-        formPanel.add(new JLabel("Name:")); formPanel.add(txtName);
-        formPanel.add(new JLabel("Username:")); formPanel.add(txtUsername);
-        formPanel.add(new JLabel("Password:")); formPanel.add(txtPassword);
-        formPanel.add(new JLabel("Phone:")); formPanel.add(txtPhone);
-        formPanel.add(new JLabel("Email:")); formPanel.add(txtEmail);
-        formPanel.add(new JLabel("Role:")); formPanel.add(cmbRole);
+        FormGrid.add(formPanel, "ID", txtId);
+        FormGrid.add(formPanel, "Name", txtName);
+        FormGrid.add(formPanel, "Username", txtUsername);
+        FormGrid.add(formPanel, "Password", txtPassword);
+        FormGrid.add(formPanel, "Phone", txtPhone);
+        FormGrid.add(formPanel, "Email", txtEmail);
+        FormGrid.add(formPanel, "Role", cmbRole);
 
-        JPanel btnPanel = new JPanel(new FlowLayout());
         btnAdd = new JButton("Add");
         btnUpdate = new JButton("Update");
         btnDelete = new JButton("Delete");
         btnClear = new JButton("Clear");
-        btnPanel.add(btnAdd);
-        btnPanel.add(btnUpdate);
-        btnPanel.add(btnDelete);
-        btnPanel.add(btnClear);
 
-        JPanel topPanel = new JPanel(new BorderLayout());
+        JPanel topPanel = new JPanel(new BorderLayout(0, 14));
         topPanel.add(searchPanel, BorderLayout.NORTH);
         topPanel.add(formPanel, BorderLayout.CENTER);
-        topPanel.add(btnPanel, BorderLayout.SOUTH);
+        topPanel.add(FormGrid.buttonRow(btnAdd, btnUpdate, btnDelete, btnClear), BorderLayout.SOUTH);
         add(topPanel, BorderLayout.NORTH);
 
         applyPermissions();
